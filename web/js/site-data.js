@@ -18,8 +18,8 @@
       email: "info@msarpro.com",
       whatsapp: "", phone: "",
       legal_show: true, // بيانات وثيقة العمل الحر: ظاهرة للزوار في التذييل والوثائق القانونية
-      company_ar: "مسار برو — منصة سعودية لأنظمة التشغيل والتوصيل", company_en: "Msar Pro — Saudi operations & delivery platform",
-      reg_ar: "ترخيص مهني رقم FL-615669949 · نظم تقنية المعلومات · وزارة الموارد البشرية والتنمية الاجتماعية · ساري حتى 13 ديسمبر 2027", reg_en: "Professional License No. FL-615669949 · Information Technology Systems · Ministry of Human Resources and Social Development · Valid until 13 December 2027",
+      company_ar: "مسار برو", company_en: "Msar Pro",
+      reg_ar: "ترخيص مهني FL-615669949 · نظم تقنية المعلومات", reg_en: "Professional License FL-615669949 · Information Technology Systems",
       address_ar: "", address_en: "",
       twitter: "https://x.com/msarpro", instagram: "https://www.instagram.com/mssarpro/", linkedin: "https://www.linkedin.com/in/%D9%85%D8%B3%D8%A7%D8%B1-%D8%A8%D8%B1%D9%88-119033451/", tiktok: "https://www.tiktok.com/@msarpro", threads: "https://www.threads.com/@mssarpro", snapchat: "", youtube: "https://www.youtube.com/@msar-pro",
     },
