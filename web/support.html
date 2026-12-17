@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<script>(function(){try{var P=location.pathname;if(/\.html$/.test(P))history.replaceState(history.state,"",P.replace(/(index)?\.html$/,"")+location.search+location.hash);}catch(e){}})();</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>الدعم — مسار برو</title>
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+  <style>
+    .doc { max-width: 820px; margin: 0 auto; padding: 24px 16px 48px; line-height: 1.9; }
+    .doc h1 { font-size: 26px; margin: 10px 0 4px; }
+    .doc h2 { font-size: 18px; margin: 24px 0 6px; color: var(--brand); }
+    .doc .card { padding: 22px; }
+    .contact { display: grid; gap: 10px; margin: 14px 0; }
+    .contact a { display: block; padding: 14px 16px; border-radius: 12px; background: var(--brand-soft); font-weight: 700; }
+    details { border-bottom: 1px solid #e2e8f0; padding: 10px 0; }
+    summary { cursor: pointer; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <div class="logo"><img class="logo-mark" src="icons/logo.png" alt="مسار برو">مسار برو</div>
+    <p style="margin:12px 0 0;display:flex;gap:10px;flex-wrap:wrap"><a href="./" style="font-weight:700">الرئيسية</a><a href="app" style="font-weight:700">تسجيل الدخول</a></p>
+    <div class="card" style="margin-top:16px">
+      <h1>الدعم والمساعدة</h1>
+      <p>فريق مسار جاهز يساعدك في الإعداد والتشغيل. نرد عادةً خلال يوم عمل.</p>
+      <div class="contact">
+        <a href="mailto:info@msarpro.com?subject=%D8%AF%D8%B9%D9%85%20%D9%85%D8%B3%D8%A7%D8%B1">✉️ البريد: info@msarpro.com</a>
+      </div>
+      <p class="small muted">اذكر في رسالتك رمز متجرك في مسار (يظهر في صفحة الدخول) ووصف المشكلة، وصورة للشاشة إن أمكن.</p>
+
+      <h2>أسئلة شائعة</h2>
+      <details><summary>كيف أبدأ بعد تثبيت مسار من زد؟</summary>
+        <p>بعد التثبيت تفتح لك صفحة الإعداد: أنشئ حساب المدير، ثم من لوحة التحكم أضف فروعك بمواقعها ونطاق التوصيل لكل فرع بالكيلو، ثم أضف حسابات الكاشير والمناديب.</p></details>
+      <details><summary>كيف يدخل الكاشير والمندوب؟</summary>
+        <p>يدخلون من نفس رابط مسار برمز المتجر واسم المستخدم وكلمة المرور اللي تنشئها لهم. المندوب يقدر يحمّل تطبيق أندرويد من <a href="msar-driver.apk">هذا الرابط</a>.</p></details>
+      <details><summary>هل يغيّر مسار حالة الطلب في زد؟</summary>
+        <p>فقط إذا فعّلت خيار "تحديث الحالة في زد" من الإعدادات. افتراضياً يكون موقوفاً.</p></details>
+      <details><summary>طلب ما وصل لمسار، وش أسوي؟</summary>
+        <p>الطلبات توصل لحظياً، ومسار يسوي مزامنة احتياطية دورية. تقدر كذلك تضغط "مزامنة" أو "استيراد طلب" برقمه من لوحة التحكم.</p></details>
+      <details><summary>كيف أحذف بياناتي؟</summary>
+        <p>احذف التطبيق من زد ويتوقف الربط فوراً، وتُحذف البيانات تلقائياً بعد 90 يوماً، أو راسلنا لحذفها فوراً. التفاصيل في <a href="data-deletion">صفحة حذف البيانات</a> و<a href="privacy">سياسة الخصوصية</a>.</p></details>
+      <details><summary>كيف أربط واتساب أو أفصله؟</summary>
+        <p>أعدّ ربط الرقم من صفحة «الواتساب» في لوحة التحكم. ولفصل الرقم راسلنا وسنحذف رمز الوصول. العميل الذي يريد حذف بياناته يتبع <a href="data-deletion">هذه الصفحة</a>.</p></details>
+
+      <h2>روابط مهمة</h2>
+      <p><span id="legal-op" hidden></span>تواصل معنا: <a href="mailto:info@msarpro.com" dir="ltr">info@msarpro.com</a><br>
+      <a href="privacy">سياسة الخصوصية</a> · <a href="terms">شروط الاستخدام</a> · <a href="data-deletion">حذف البيانات</a> · <a href="pricing">الأسعار</a> · <a href="contact">تواصل معنا</a></p>
+    </div>
+  </div>
+<script src="js/config.js"></script>
+<script>/* بيانات الشركة والسجل: تظهر فقط لو فعّلها المدير من «الموقع ← بيانات الشركة والسجل» */(function(){try{var C=window.AZM_CONFIG||{};if(!C.SUPABASE_URL)return;fetch(C.SUPABASE_URL+"/rest/v1/site_content?select=data&key=eq.site&apikey="+encodeURIComponent(C.SUPABASE_ANON_KEY)).then(function(r){return r.json()}).then(function(rows){var k=(rows&&rows[0]&&rows[0].data&&rows[0].data.links)||{};if(!k.legal_show)return;var D={company:"شركة تمكين المتحدة التجارية (شركة شخص واحد)",reg:"السجل التجاري 7017440962 · الرقم الضريبي 311868414300003",address:"الجوهرة، الجبيل 35518، المملكة العربية السعودية"};var t=[k.company_ar||D.company,k.reg_ar||D.reg,k.address_ar||D.address].join(" — ");var el=document.getElementById("legal-op");el.textContent=t+".";el.appendChild(document.createElement("br"));el.hidden=false;}).catch(function(){})}catch(e){}})();</script>
+<script src="js/i18n-aff.js" data-scope="site"></script>
+</body>
+</html>

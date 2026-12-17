@@ -279,7 +279,7 @@
       ],
     },
     partners: {
-      img: "https://images.higgs.ai/?default=1&output=jpeg&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_3Dj0MyFpvpCv9F8ASBCKicljFI6%2Fhf_20261112_172618_e2c752f3-4ed0-4eb7-b65e-14f42695133d.png&w=1000&q=80",
+      img: "img/banner.webp",
       badge_ar: "التسجيل مفتوح", badge_en: "Now open",
       title_ar: "شركاء مسار: اكسب دخلاً شهرياً متكرراً بالتسويق بالعمولة", title_en: "Msar Partners: earn recurring monthly income as an affiliate",
       sub_ar: "رشّح مسار برو للمطاعم والمتاجر واكسب 30٪ من اشتراك كل عميل تجيبه، كل شهر وطول ما هو مشترك. دخل تراكمي يكبر مع كل عميل جديد، برابط باسمك ولوحة تتابع فيها عملاءك وأرباحك، والتسجيل مجاني. وعملاؤك ياخذون خصم 10٪ لأول 3 شهور من رابطك، فيسهل عليك الإقناع.",
