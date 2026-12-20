@@ -16,6 +16,7 @@
 {"@type":"Question","name":"هل النتيجة وعد بالتوفير؟","acceptedAnswer":{"@type":"Answer","text":"لا. النتيجة تقدير مبني على الأرقام التي تدخلها أنت، وتفيدك في مقارنة حجم المشكلة بتكلفة أي نظام، لا في ضمان مبلغ توفير."}}
 ]}
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"></noscript><meta name="theme-color" content="#144F74"><link rel="icon" href="/icons/icon-192.png" type="image/png">
 <style>
 :root{--blue:#159FC6;--green:#73AE46;--navy:#144F74;--orange:#F5A126;--bg:#F4F9FB;--ink:#123B3B}
 *{box-sizing:border-box}body{margin:0;font-family:"IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.8}
@@ -36,11 +37,20 @@ input:focus{outline:2px solid var(--blue);border-color:var(--blue)}
 .copy{margin-top:12px;background:transparent;border:1.5px solid #fff;color:#fff;padding:10px 18px;border-radius:12px;font-family:inherit;cursor:pointer}
 .note{font-size:14px;color:#5b7a82;margin-top:14px}
 h2{color:var(--navy);margin-top:40px}
+
+.topbar{display:flex;align-items:center;gap:12px;padding:6px 0 2px}
+.topbar img{width:46px;height:46px;border-radius:12px}
+.topbar .bn{font-weight:800;color:var(--navy,var(--deep));font-size:21px;line-height:1.2}
+.topbar .bn span{color:var(--blue)}
+.topbar .bs{font-size:13px;color:#5b7a82;font-weight:600}
+.topbar a{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.foot{margin-top:48px;padding-top:18px;border-top:1px solid #dcebf1;font-size:13px;color:#5b7a82;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.foot a{color:var(--navy,var(--deep));font-weight:700;text-decoration:none}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><div class="brand"><a href="/" style="color:inherit;text-decoration:none">مسار <span>برو</span> — كل طلب في مساره</a></div></header>
+<header class="topbar"><a href="/" aria-label="مسار برو — الرئيسية"><img src="/icons/logo.png" alt="شعار مسار برو" width="46" height="46"><span><span class="bn">مسار <span>برو</span></span><br><span class="bs">كل طلب في مساره</span></span></a></header>
 <h1>كم تكلّفك طلبات واتساب اليدوية كل شهر؟</h1>
 <p class="lead">المحادثة اللي «تمشي بالبركة» لها فاتورة: دقائق موظف يرد ويسأل وينسّق، وطلبات تضيع بين المحادثات أو تروح لفرع ما عنده الصنف. حط أرقامك وشوف الفاتورة.</p>
 
@@ -74,6 +84,7 @@ h2{color:var(--navy);margin-top:40px}
 <h2>أسئلة سريعة</h2>
 <p><strong>هل تناسب متجرًا بفرع واحد؟</strong> تنفع للحساب، لكن قيمتها الأكبر عند تعدد الفروع والمناديب الخاصين، حيث يظهر خطأ التوجيه.</p>
 <p><strong>هل أرقامي تُحفظ؟</strong> لا؛ الحساب يتم في متصفحك ولا يُرسل شيء.</p>
+<footer class="foot"><span>مسار برو — كل طلب في مساره</span><a href="/">الرئيسية</a><a href="/pricing">الأسعار</a><a href="/tools/whatsapp-order-cost/">حاسبة طلبات واتساب</a><a href="/tools/delivery-commission/">حاسبة عمولة التوصيل</a><a href="/signup">جرّب 7 أيام</a></footer>
 </div>
 <script src="calc.js"></script>
 <script>

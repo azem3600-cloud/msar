@@ -16,6 +16,7 @@
 {"@type":"Question","name":"هل أترك تطبيقات التوصيل؟","acceptedAnswer":{"@type":"Answer","text":"مو لازم. الفكرة تحويل جزء من عملائك المتكررين لطلب مباشر، وتبقى التطبيقات قناة جلب عملاء جدد."}}
 ]}
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"></noscript><meta name="theme-color" content="#144F74"><link rel="icon" href="/icons/icon-192.png" type="image/png">
 <style>
 :root{--blue:#159FC6;--green:#73AE46;--deep:#144F74;--orange:#F5A126;--bg:#F4F9FB;--ink:#123B3B}
 *{box-sizing:border-box}body{margin:0;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
@@ -43,15 +44,20 @@ h2{margin-top:36px;font-size:22px;color:var(--deep)}
 details{background:#fff;border:1px solid #dcebf1;border-radius:14px;padding:14px 18px;margin-top:10px}
 summary{font-weight:700;cursor:pointer}
 footer{margin-top:44px;font-size:13px;color:#5b7676;text-align:center}
+
+.topbar{display:flex;align-items:center;gap:12px;padding:6px 0 2px}
+.topbar img{width:46px;height:46px;border-radius:12px}
+.topbar .bn{font-weight:800;color:var(--navy,var(--deep));font-size:21px;line-height:1.2}
+.topbar .bn span{color:var(--blue)}
+.topbar .bs{font-size:13px;color:#5b7a82;font-weight:600}
+.topbar a{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.foot{margin-top:48px;padding-top:18px;border-top:1px solid #dcebf1;font-size:13px;color:#5b7a82;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.foot a{color:var(--navy,var(--deep));font-weight:700;text-decoration:none}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
-  <div class="brand"><a href="/" style="color:inherit;text-decoration:none">مسار <span>برو</span> — كل طلب في مساره</a></div>
-  <h1>كم تكلفك عمولة تطبيقات التوصيل كل شهر؟</h1>
-  <p class="sub">حط أرقامك من عقدك أنت: طلباتك عبر التطبيقات، متوسط الطلب، ونسبة عمولتك. تشوف عمولتك الشهرية والسنوية، وكم يرجع لك لو حوّلت جزءًا من عملائك المتكررين لطلب مباشر عبر واتساب يروح لأقرب فرع ومناديبك.</p>
-</header>
+<header class="topbar"><a href="/" aria-label="مسار برو — الرئيسية"><img src="/icons/logo.png" alt="شعار مسار برو" width="46" height="46"><span><span class="bn">مسار <span>برو</span></span><br><span class="bs">كل طلب في مساره</span></span></a></header>
 
 <section class="card" aria-label="الحاسبة">
   <div class="grid">
@@ -82,7 +88,7 @@ footer{margin-top:44px;font-size:13px;color:#5b7676;text-align:center}
 <details><summary>من وين أجيب نسبة عمولتي؟</summary><p>من عقدك أو كشف حسابك الشهري من التطبيق: إجمالي العمولة ÷ إجمالي مبيعاتك عبر التطبيق × 100.</p></details>
 <details><summary>كيف يشتغل الطلب المباشر في مسار برو؟</summary><p>عميلك يطلب من واتساب، النظام يوجّه الطلب لأقرب فرع يغطي منطقته وعنده المخزون، ويتابع مع مندوبك حتى التسليم. كل طلب في مساره.</p></details>
 
-<footer>مسار برو — أداة مجانية للمتاجر والمطاعم متعددة الفروع</footer>
+<footer class="foot"><span>مسار برو — كل طلب في مساره</span><a href="/">الرئيسية</a><a href="/pricing">الأسعار</a><a href="/tools/whatsapp-order-cost/">حاسبة طلبات واتساب</a><a href="/tools/delivery-commission/">حاسبة عمولة التوصيل</a><a href="/signup">جرّب 7 أيام</a></footer>
 </div>
 
 <script src="calc.js"></script>
