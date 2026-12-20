@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة تكلفة طلبات واتساب اليدوية للمتاجر متعددة الفروع | مسار برو</title>
+<meta name="description" content="احسب كم تكلّفك طلبات واتساب اليدوية شهريًا: وقت الموظفين والطلبات الضائعة أو الموجّهة لفرع خاطئ، وقارنها بتكلفة نظام طلبات واتساب يوجّه كل طلب لأقرب فرع.">
+<link rel="canonical" href="https://msarpro.com/tools/whatsapp-order-cost/">
+<meta property="og:title" content="كم تكلّفك طلبات واتساب اليدوية كل شهر؟">
+<meta property="og:description" content="حاسبة مجانية للمتاجر والمطاعم متعددة الفروع: وقت الموظفين + الطلبات الضائعة، برقم واحد واضح.">
+<meta property="og:type" content="website">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"كيف أحسب تكلفة طلبات واتساب اليدوية؟","acceptedAnswer":{"@type":"Answer","text":"اضرب عدد الطلبات اليومية في الدقائق التي يأخذها كل طلب يدويًا لتحصل على ساعات الموظفين الشهرية، ثم أضف قيمة الطلبات التي تضيع أو تتأخر أو تصل لفرع خاطئ. الحاسبة في هذه الصفحة تجمع الرقمين تلقائيًا."}},
+{"@type":"Question","name":"هل تناسب الحاسبة المتاجر متعددة الفروع؟","acceptedAnswer":{"@type":"Answer","text":"نعم، صُممت للمتاجر والمطاعم التي تستقبل طلبات واتساب وتوزّعها على أكثر من فرع ومناديبها الخاصين، لأن خطأ التوجيه لفرع بعيد أو غير متوفر عنده الصنف هو جزء من التكلفة."}},
+{"@type":"Question","name":"هل النتيجة وعد بالتوفير؟","acceptedAnswer":{"@type":"Answer","text":"لا. النتيجة تقدير مبني على الأرقام التي تدخلها أنت، وتفيدك في مقارنة حجم المشكلة بتكلفة أي نظام، لا في ضمان مبلغ توفير."}}
+]}
+</script>
+<style>
+:root{--blue:#159FC6;--green:#73AE46;--navy:#144F74;--orange:#F5A126;--bg:#F4F9FB;--ink:#123B3B}
+*{box-sizing:border-box}body{margin:0;font-family:"IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.8}
+.wrap{max-width:880px;margin:0 auto;padding:24px 18px 64px}
+header{padding:28px 0 8px}.brand{font-weight:800;color:var(--navy);font-size:20px}.brand span{color:var(--blue)}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.35;margin:14px 0 8px;color:var(--navy)}
+.lead{font-size:18px;margin:0 0 24px}
+.card{background:#fff;border:1px solid #dcebf1;border-radius:18px;padding:22px;box-shadow:0 8px 28px rgba(20,79,116,.07)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+label{display:block;font-weight:700;margin-bottom:6px}small{color:#5b7a82;font-weight:400}
+input{width:100%;padding:12px;border:1.5px solid #c9dde6;border-radius:12px;font-size:18px;font-family:inherit}
+input:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.result{margin-top:22px;background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;border-radius:18px;padding:24px}
+.result .big{font-size:clamp(30px,6vw,46px);font-weight:800;line-height:1.2}
+.rows{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}@media(max-width:640px){.rows{grid-template-columns:1fr}}
+.rows div{background:rgba(255,255,255,.13);border-radius:12px;padding:12px}.rows b{display:block;font-size:20px}
+.cta{display:inline-block;margin-top:20px;background:var(--orange);color:#3a2703;font-weight:800;padding:14px 26px;border-radius:14px;text-decoration:none;font-size:18px}
+.copy{margin-top:12px;background:transparent;border:1.5px solid #fff;color:#fff;padding:10px 18px;border-radius:12px;font-family:inherit;cursor:pointer}
+.note{font-size:14px;color:#5b7a82;margin-top:14px}
+h2{color:var(--navy);margin-top:40px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand"><a href="/" style="color:inherit;text-decoration:none">مسار <span>برو</span> — كل طلب في مساره</a></div></header>
+<h1>كم تكلّفك طلبات واتساب اليدوية كل شهر؟</h1>
+<p class="lead">المحادثة اللي «تمشي بالبركة» لها فاتورة: دقائق موظف يرد ويسأل وينسّق، وطلبات تضيع بين المحادثات أو تروح لفرع ما عنده الصنف. حط أرقامك وشوف الفاتورة.</p>
+
+<section class="card" aria-label="حاسبة تكلفة طلبات واتساب اليدوية">
+<div class="grid">
+<div><label for="orders">طلبات واتساب في اليوم</label><input id="orders" type="number" min="0" value="40" inputmode="numeric"></div>
+<div><label for="minutes">دقائق الموظف لكل طلب <small>(رد + تأكيد + تنسيق فرع ومندوب)</small></label><input id="minutes" type="number" min="0" value="6" inputmode="numeric"></div>
+<div><label for="hourly">تكلفة ساعة الموظف بالريال <small>(راتب + بدلات ÷ ساعات العمل)</small></label><input id="hourly" type="number" min="0" value="25" inputmode="numeric"></div>
+<div><label for="error">% طلبات تضيع أو تتأخر أو تروح فرع غلط</label><input id="error" type="number" min="0" max="100" value="5" inputmode="numeric"></div>
+<div><label for="avg">متوسط قيمة الطلب بالريال</label><input id="avg" type="number" min="0" value="120" inputmode="numeric"></div>
+</div>
+
+<div class="result" aria-live="polite">
+<div>التكلفة التقديرية للمعالجة اليدوية شهريًا</div>
+<div class="big" id="total">—</div>
+<div class="rows">
+<div>ساعات موظفين / شهر<b id="hours">—</b></div>
+<div>تكلفة وقت الموظفين<b id="staff">—</b></div>
+<div>قيمة طلبات ضائعة/متأخرة<b id="lost">—</b></div>
+</div>
+<p id="compare" style="margin:16px 0 0"></p>
+<a class="cta" href="https://msarpro.com/signup?utm_source=tool&utm_medium=organic&utm_campaign=whatsapp-order-cost">جرّب مسار برو 7 أيام</a>
+<button class="copy" id="copyBtn" type="button">انسخ نتيجتي</button>
+</div>
+<p class="note">تقدير مبني على أرقامك أنت، لا وعد بتوفير. باقة واتساب في مسار برو 79 ريالًا شهريًا مع تجربة 7 أيام؛ راجع صفحة الأسعار لأي رسوم إضافية قبل الاشتراك.</p>
+</section>
+
+<h2>ليش الطلب اليدوي أغلى مما يبان؟</h2>
+<p>لأن التكلفة موزعة: ردّ متأخر يضيّع عميلًا، عنوان ناقص يرجّع المندوب، وفرع يستلم طلبًا ما يقدر ينفذه فيعيد التوجيه بالهاتف. كل خطوة دقائق صغيرة، لكنها تتكرر مع كل طلب وكل فرع. مسار برو يحوّل محادثة واتساب إلى طلب منظم بمنيو ذكي، ويوجّهه تلقائيًا للفرع القادر على تنفيذه، مع شاشات للمدير والكاشير والمندوب وتتبع مباشر.</p>
+
+<h2>أسئلة سريعة</h2>
+<p><strong>هل تناسب متجرًا بفرع واحد؟</strong> تنفع للحساب، لكن قيمتها الأكبر عند تعدد الفروع والمناديب الخاصين، حيث يظهر خطأ التوجيه.</p>
+<p><strong>هل أرقامي تُحفظ؟</strong> لا؛ الحساب يتم في متصفحك ولا يُرسل شيء.</p>
+</div>
+<script src="calc.js"></script>
+<script>
+var ids={ordersPerDay:'orders',minutesPerOrder:'minutes',hourlyCost:'hourly',errorPct:'error',avgOrder:'avg'};
+var fmt=function(n){return Math.round(n).toLocaleString('ar-SA')+' ريال'};
+function render(){
+  var input={};for(var k in ids)input[k]=document.getElementById(ids[k]).value;
+  var r=MsarCostCalc.compute(input);
+  document.getElementById('total').textContent=fmt(r.total);
+  document.getElementById('hours').textContent=Math.round(r.monthlyHours).toLocaleString('ar-SA')+' ساعة';
+  document.getElementById('staff').textContent=fmt(r.staffCost);
+  document.getElementById('lost').textContent=fmt(r.lostRevenue)+' ('+Math.round(r.lostOrders).toLocaleString('ar-SA')+' طلب)';
+  document.getElementById('compare').textContent=r.ordersToCoverMsar==null?'':'بالمقارنة: اشتراك مسار برو الشهري (79 ريالًا) يعادل قيمة '+(r.ordersToCoverMsar<1?'أقل من طلب واحد':r.ordersToCoverMsar.toFixed(1)+' طلب')+' من متوسط طلبك — يعني إنقاذ طلب واحد ضائع بالشهر يغطيه تقريبًا.';
+  window._lastResult=r;
+}
+for(var k in ids)document.getElementById(ids[k]).addEventListener('input',render);
+render();
+document.getElementById('copyBtn').addEventListener('click',function(){
+  var r=window._lastResult;
+  var text='حسبت تكلفة طلبات واتساب اليدوية عندنا: '+fmt(r.total)+' شهريًا تقديريًا ('+Math.round(r.monthlyHours)+' ساعة موظفين + '+fmt(r.lostRevenue)+' طلبات ضائعة/متأخرة). جرّب الحاسبة: https://msarpro.com/tools/whatsapp-order-cost/';
+  if(navigator.clipboard)navigator.clipboard.writeText(text);
+  this.textContent='نُسخت ✓';
+});
+</script>
+<p class="note">أداة ثانية: <a href="/tools/delivery-commission/">حاسبة عمولة تطبيقات التوصيل</a> — احسب كم تدفع عمولات بالسنة.</p>
+</body>
+</html>

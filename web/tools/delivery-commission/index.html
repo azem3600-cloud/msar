@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة عمولة تطبيقات التوصيل مقابل الطلب المباشر | مسار برو</title>
+<meta name="description" content="احسب كم تدفع عمولات لتطبيقات التوصيل شهريًا وسنويًا، وكم يرجع لك لو حوّلت جزءًا من طلباتك لطلب مباشر عبر واتساب بمناديبك. بأرقامك أنت، تقدير لا وعد.">
+<link rel="canonical" href="https://msarpro.com/tools/delivery-commission/">
+<meta property="og:title" content="كم تكلفك عمولة تطبيقات التوصيل كل شهر؟">
+<meta property="og:description" content="حاسبة مجانية للمتاجر والمطاعم متعددة الفروع: عمولتك الشهرية، وأثر تحويل جزء من الطلبات لمباشر.">
+<meta property="og:type" content="website">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"كيف أحسب عمولة تطبيقات التوصيل شهريًا؟","acceptedAnswer":{"@type":"Answer","text":"عدد طلباتك اليومية عبر التطبيقات × أيام الشهر × متوسط قيمة الطلب × نسبة العمولة في عقدك. الحاسبة فوق تسويها لك بأرقامك."}},
+{"@type":"Question","name":"هل الطلب المباشر عبر واتساب أرخص دائمًا؟","acceptedAnswer":{"@type":"Answer","text":"لا. يعتمد على عمولتك وكلفة مندوبك وتشغيلك لكل طلب. إذا كلفة الطلب المباشر أعلى من العمولة، الحاسبة تقول لك صراحة إن التحويل ما يوفّر."}},
+{"@type":"Question","name":"هل أترك تطبيقات التوصيل؟","acceptedAnswer":{"@type":"Answer","text":"مو لازم. الفكرة تحويل جزء من عملائك المتكررين لطلب مباشر، وتبقى التطبيقات قناة جلب عملاء جدد."}}
+]}
+</script>
+<style>
+:root{--blue:#159FC6;--green:#73AE46;--deep:#144F74;--orange:#F5A126;--bg:#F4F9FB;--ink:#123B3B}
+*{box-sizing:border-box}body{margin:0;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7}
+.wrap{max-width:880px;margin:0 auto;padding:24px 16px 64px}
+header{padding:28px 0 8px}.brand{font-weight:800;color:var(--deep);font-size:20px}.brand span{color:var(--blue)}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.3;margin:12px 0 8px}
+.sub{color:#3d5a5a;max-width:640px}
+.card{background:#fff;border:1px solid #dcebf1;border-radius:18px;padding:22px;margin-top:22px;box-shadow:0 8px 30px rgba(20,79,116,.07)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+label{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.hint{font-size:13px;color:#5b7676;font-weight:400}
+input,select{width:100%;padding:12px;border:1.5px solid #cfe3ec;border-radius:12px;font-size:17px;font-family:inherit;background:#fbfdfe}
+input:focus,select:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:20px}
+.stat{background:var(--bg);border-radius:14px;padding:16px}
+.stat .k{font-size:13px;color:#3d5a5a}.stat .v{font-size:26px;font-weight:800;color:var(--deep)}
+.stat.hot{background:#fff7ea}.stat.hot .v{color:#b96f00}
+.stat.good{background:#eef7e6}.stat.good .v{color:#4c7a2b}
+.verdict{margin-top:18px;padding:16px;border-radius:14px;background:var(--deep);color:#fff;font-size:17px}
+.verdict b{color:var(--orange)}
+.cta{display:inline-block;margin-top:18px;background:var(--green);color:#fff;font-weight:800;padding:14px 26px;border-radius:14px;text-decoration:none;font-size:17px}
+.ghost{display:inline-block;margin-top:18px;margin-inline-start:10px;background:#fff;color:var(--deep);border:1.5px solid #cfe3ec;font-weight:700;padding:13px 20px;border-radius:14px;cursor:pointer;font-family:inherit;font-size:15px}
+.note{font-size:13px;color:#5b7676;margin-top:14px}
+h2{margin-top:36px;font-size:22px;color:var(--deep)}
+details{background:#fff;border:1px solid #dcebf1;border-radius:14px;padding:14px 18px;margin-top:10px}
+summary{font-weight:700;cursor:pointer}
+footer{margin-top:44px;font-size:13px;color:#5b7676;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><a href="/" style="color:inherit;text-decoration:none">مسار <span>برو</span> — كل طلب في مساره</a></div>
+  <h1>كم تكلفك عمولة تطبيقات التوصيل كل شهر؟</h1>
+  <p class="sub">حط أرقامك من عقدك أنت: طلباتك عبر التطبيقات، متوسط الطلب، ونسبة عمولتك. تشوف عمولتك الشهرية والسنوية، وكم يرجع لك لو حوّلت جزءًا من عملائك المتكررين لطلب مباشر عبر واتساب يروح لأقرب فرع ومناديبك.</p>
+</header>
+
+<section class="card" aria-label="الحاسبة">
+  <div class="grid">
+    <div><label for="orders">طلباتك عبر التطبيقات يوميًا</label><input id="orders" type="number" min="0" value="30" inputmode="numeric"></div>
+    <div><label for="avg">متوسط قيمة الطلب (ريال)</label><input id="avg" type="number" min="0" value="80" inputmode="numeric"></div>
+    <div><label for="comm">نسبة عمولتك % <span class="hint">من عقدك، لا تخمّن</span></label><input id="comm" type="number" min="0" max="100" value="25" inputmode="numeric"></div>
+    <div><label for="shift">نسبة تقدر تحوّلها لطلب مباشر % <span class="hint">عملاء متكررين يعرفونك</span></label><input id="shift" type="number" min="0" max="100" value="20" inputmode="numeric"></div>
+    <div><label for="direct">كلفة الطلب المباشر عليك (ريال) <span class="hint">مندوب + تشغيل لكل طلب</span></label><input id="direct" type="number" min="0" value="8" inputmode="numeric"></div>
+    <div><label for="plan">اشتراك مسار برو الشهري (ريال) <span class="hint">باقة واتساب 79</span></label><input id="plan" type="number" min="0" value="79" inputmode="numeric"></div>
+  </div>
+
+  <div class="results">
+    <div class="stat hot"><div class="k">عمولة تدفعها شهريًا</div><div class="v" id="rComm">—</div></div>
+    <div class="stat hot"><div class="k">عمولة تدفعها سنويًا</div><div class="v" id="rAnnual">—</div></div>
+    <div class="stat"><div class="k">عمولة كل طلب</div><div class="v" id="rPer">—</div></div>
+    <div class="stat good"><div class="k">صافي ما يرجع لك شهريًا بعد كلفة المباشر والاشتراك</div><div class="v" id="rNet">—</div></div>
+  </div>
+
+  <div class="verdict" id="verdict"></div>
+
+  <a class="cta" href="https://msarpro.com/signup?utm_source=tool&utm_medium=organic&utm_campaign=delivery-commission">جرّب مسار برو 7 أيام</a>
+  <button class="ghost" id="copy" type="button">انسخ نتيجتي</button>
+  <p class="note">تقدير بأرقامك أنت، مو وعد بنتيجة. ما حسبنا رسوم توصيل يدفعها العميل ولا ضرائب ولا خصومات ترويجية. إذا كلفة طلبك المباشر أعلى من عمولتك، الحاسبة بتقول لك إن التحويل ما يوفّر — جرّب بنفسك.</p>
+</section>
+
+<h2>أسئلة تتكرر</h2>
+<details><summary>هل أترك تطبيقات التوصيل؟</summary><p>مو لازم، ولا ننصحك. التطبيقات تجيب عملاء جدد. الفكرة إن العميل اللي صار يعرفك ويطلب منك كل أسبوع، طلبه المباشر عبر واتساب يوفّر عليك العمولة ويروح لأقرب فرع عندك تلقائيًا.</p></details>
+<details><summary>من وين أجيب نسبة عمولتي؟</summary><p>من عقدك أو كشف حسابك الشهري من التطبيق: إجمالي العمولة ÷ إجمالي مبيعاتك عبر التطبيق × 100.</p></details>
+<details><summary>كيف يشتغل الطلب المباشر في مسار برو؟</summary><p>عميلك يطلب من واتساب، النظام يوجّه الطلب لأقرب فرع يغطي منطقته وعنده المخزون، ويتابع مع مندوبك حتى التسليم. كل طلب في مساره.</p></details>
+
+<footer>مسار برو — أداة مجانية للمتاجر والمطاعم متعددة الفروع</footer>
+</div>
+
+<script src="calc.js"></script>
+<script>
+(function(){
+  var ids=['orders','avg','comm','shift','direct','plan'];
+  var fmt=function(n){return Math.round(n).toLocaleString('ar-SA')+' ريال';};
+  var last=null;
+  function run(){
+    var v=function(id){return Number(document.getElementById(id).value);};
+    var r=MsarCommissionCalc.compute({ordersPerDay:v('orders'),avgOrder:v('avg'),commissionPct:v('comm'),shiftPct:v('shift'),directCostPerOrder:v('direct'),msarMonthly:v('plan')});
+    last=r;
+    document.getElementById('rComm').textContent=fmt(r.monthlyCommission);
+    document.getElementById('rAnnual').textContent=fmt(r.annualCommission);
+    document.getElementById('rPer').textContent=fmt(r.commissionPerOrder);
+    document.getElementById('rNet').textContent=fmt(r.netMonthly);
+    var el=document.getElementById('verdict');
+    if(r.monthlyOrders===0){el.textContent='حط عدد طلباتك اليومية عبر التطبيقات ونحسبها لك.';}
+    else if(r.breakEvenOrdersPerMonth===null){el.innerHTML='بأرقامك، كلفة طلبك المباشر أعلى من عمولتك — التحويل <b>ما يوفّر لك</b> حاليًا. راجع كلفة المندوب أو عمولتك قبل أي خطوة.';}
+    else if(r.netMonthly>0){el.innerHTML='لو حوّلت '+Math.round(r.shiftedOrders).toLocaleString('ar-SA')+' طلب شهريًا لمباشر، يرجع لك صافي <b>'+fmt(r.netMonthly)+' شهريًا</b> ('+fmt(r.netAnnual)+' سنويًا) بعد كلفة المباشر واشتراك مسار. ويكفيك تحويل <b>'+Math.max(1,Math.ceil(r.breakEvenOrdersPerDay))+' طلب يوميًا</b> تقريبًا لتغطية الاشتراك وحده.';}
+    else{el.innerHTML='بأرقامك التحويل بهذه النسبة ما يغطي الاشتراك بعد. يكفيك تحويل <b>'+Math.max(1,Math.ceil(r.breakEvenOrdersPerDay))+' طلب يوميًا</b> تقريبًا لتبدأ تغطيته — ارفع نسبة التحويل وشوف.';}
+  }
+  ids.forEach(function(id){document.getElementById(id).addEventListener('input',run);});
+  document.getElementById('copy').addEventListener('click',function(){
+    if(!last)return;
+    var t='عمولتي لتطبيقات التوصيل: '+fmt(last.monthlyCommission)+' شهريًا ('+fmt(last.annualCommission)+' سنويًا). صافي ما يرجع لي بتحويل جزء لمباشر: '+fmt(last.netMonthly)+' شهريًا. حاسبة مسار برو: https://msarpro.com/tools/delivery-commission/';
+    if(navigator.clipboard)navigator.clipboard.writeText(t);
+    this.textContent='اننسخت ✓';
+  });
+  run();
+})();
+</script>
+<p class="note">أداة ثانية: <a href="/tools/whatsapp-order-cost/">حاسبة تكلفة طلبات واتساب اليدوية</a> — احسب فاتورة المعالجة اليدوية شهريًا.</p>
+</body>
+</html>
