@@ -384,11 +384,12 @@
         if (j.done) $("#try-in input").disabled = true;
       } catch (_) { typing.remove(); bubble("out", tr("صار خلل بالاتصال، جرّب مرة ثانية", "Connection problem, try again")); }
     };
+    f.img.onchange = () => { const fl = f.img.files && f.img.files[0], fn = $("[data-try-fname]", f), dr = f.img.closest(".try-drop"); if (fl && fn) { fn.textContent = "✓ " + fl.name; dr && dr.classList.add("has"); msg.textContent = ""; } };
     f.onsubmit = async (e) => {
       e.preventDefault();
       if (f.name.value.trim().length < 2) { f.name.focus(); return; }
       const file = f.img.files && f.img.files[0]; if (!file) { msg.className = "ct-msg err"; msg.textContent = tr("اختر صورة المنيو", "Choose a menu photo"); return; }
-      const b = $("button[type=submit]", f); b.disabled = true; msg.className = "ct-msg"; msg.textContent = tr("⏳ نقرأ منيوك… (عادة أقل من دقيقة)", "⏳ Reading your menu… (usually under a minute)");
+      const b = $("button[type=submit]", f); b.disabled = true; msg.className = "ct-msg"; msg.textContent = tr("⏳ نستخرج المنتجات من منيوك… (عادة أقل من دقيقة)", "⏳ Getting your menu items… (usually under a minute)");
       try {
         const image = await fileB64(file);
         const r = await fetch(`${FN}?action=try_scan`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image, mime: "image/jpeg", name: f.name.value, phone: f.phone.value }) });

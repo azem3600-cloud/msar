@@ -429,10 +429,10 @@
         <p class="lead">${esc(tr("ارفع صورة منيوك، وخلال دقيقة تشوف منيو إلكتروني باسم مطعمك، وتكلم الشات الذكي كأنك عميل يطلب منك في الواتساب.", "Upload a photo of your menu. In about a minute you'll see a digital menu with your name and can chat with the smart assistant as if you were a customer ordering on WhatsApp."))}</p></div>
       <div class="try-off" data-try-off hidden>${esc(tr("التجربة متوقفة مؤقتاً.", "The demo is paused for now."))} <a href="${signupHref}">${esc(tr("سجّل وجرّب 7 أيام مجاناً", "Sign up for a 7-day free trial"))}</a></div>
       <form class="try-form" id="try-form" data-try-form hidden novalidate>
-        <div class="g2"><label><span>${esc(tr("اسم المطعم أو المتجر", "Restaurant or store name"))}</span><input name="name" required minlength="2" maxlength="60" autocomplete="organization"></label>
-        <label><span>${esc(tr("جوالك (اختياري، عشان نساعدك تكمل)", "Your phone (optional, so we can help)"))}</span><input name="phone" dir="ltr" inputmode="tel" maxlength="20" autocomplete="tel"></label></div>
-        <label class="try-drop"><input type="file" name="img" accept="image/jpeg,image/png,image/webp" required><span>${ic("layers")} <b>${esc(tr("اختر صورة المنيو", "Choose a menu photo"))}</b><small>${esc(tr("JPG أو PNG · صورة واضحة للمنيو المطبوع أو لوحة المحل", "JPG or PNG · a clear photo of your printed menu or board"))}</small></span></label>
-        <button class="btn btn-pri btn-lg btn-block" type="submit">${esc(tr("اقرأ منيوي ✨", "Read my menu ✨"))}</button>
+        <div class="g2"><label><span>${esc(tr("اسم المطعم أو المتجر", "Restaurant or store name"))}</span><input name="name" required minlength="2" maxlength="60" autocomplete="organization" placeholder="${esc(tr("مثال: مطعم الديرة", "e.g. Al Deira Restaurant"))}"></label>
+        <label><span>${esc(tr("جوالك (اختياري)", "Your phone (optional)"))}</span><input name="phone" dir="ltr" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="05xxxxxxxx"></label></div>
+        <label class="try-drop"><input type="file" name="img" accept="image/jpeg,image/png,image/webp" required><span>${ic("layers")} <b data-try-fname>${esc(tr("اضغط واختر صورة المنيو", "Tap to choose a menu photo"))}</b><small>${esc(tr("JPG أو PNG · صورة واضحة للمنيو المطبوع أو لوحة المحل", "JPG or PNG · a clear photo of your printed menu or board"))}</small></span></label>
+        <button class="btn btn-pri btn-lg btn-block" type="submit">${esc(tr("استخرج المنتجات من المنيو ✨", "Get my menu items ✨"))}</button>
         <p class="ct-msg" id="try-msg" role="status"></p>
         <p class="pnote">${esc(tr("الصورة تُقرأ بالذكاء الاصطناعي لهالتجربة بس، وتنحذف بعد 30 يوم.", "The photo is read by AI for this demo only and deleted after 30 days."))}</p></form>
       <div id="try-out" hidden>

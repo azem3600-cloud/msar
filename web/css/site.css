@@ -661,7 +661,18 @@ a.pcard:hover { transform: translateY(-4px); box-shadow: var(--sh-l); border-col
 .try-cart{background:#fff;border:1px solid #bfe5cc;border-radius:16px;padding:12px;margin:12px auto 0;max-width:330px;font-size:14px}.try-cart div{display:flex;justify-content:space-between;padding:3px 0}
 .try-sum{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-weight:800}.try-cart small{display:block;color:var(--ink-2);margin-top:6px}
 .try-sugg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}.try-sugg .chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
-@media(max-width:820px){.try-grid{grid-template-columns:1fr}.try-form .g2{grid-template-columns:1fr}}
+/* v88: تصحيح نموذج التجربة (الحقل كان يطلع برا الكرت، وفراغ تحت الزر) */
+.try-form{gap:14px;padding:24px}
+.try-form .g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.try-form label{min-width:0}.try-form label>span{font-weight:700;color:var(--navy);font-size:13.5px}
+.try-form input:not([type=file]){width:100%;box-sizing:border-box;min-width:0;background:#fbfdfe;transition:border-color .15s,box-shadow .15s}
+.try-form input:not([type=file]):focus{outline:0;border-color:#1aa0c8;box-shadow:0 0 0 3px rgba(26,160,200,.15);background:#fff}
+.try-form input::placeholder{color:#a3b1bd}
+.try-drop{transition:background .15s,border-color .15s}.try-drop:hover{background:#eaf7fb;border-color:#5fbbd8}
+.try-drop.has{border-style:solid;border-color:#3fae7a;background:#f1fbf5}.try-drop.has b{color:#1f7a4f;word-break:break-all}
+.try-form .ct-msg{margin:0;min-height:0}.try-form .ct-msg:empty{display:none}
+.try-form .pnote{margin:0;text-align:center;font-size:12.5px}
+@media(max-width:820px){.try-grid{grid-template-columns:1fr}.try-form .g2{grid-template-columns:minmax(0,1fr)}.try-form{padding:18px}}
 /* v85: كود في صفحات الوثائق */
 .doc pre.code{background:#0f172a;color:#e2e8f0;border-radius:12px;padding:14px 16px;overflow:auto;font-size:13px;line-height:1.6;text-align:left;margin:12px 0}
 .doc pre.code code{background:none;padding:0;color:inherit;font-size:inherit}
