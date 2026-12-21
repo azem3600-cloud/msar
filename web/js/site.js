@@ -121,6 +121,23 @@
       if (k && JSON.parse(localStorage.getItem(k) || "null")?.access_token) $$("[data-login]").forEach((a) => { a.textContent = S.T[lang].dashboard; a.href = cfg.links.login || "app"; });
     } catch (_) {}
 
+    // حاسبة التوفير (صفحة الأسعار)
+    const calc = $("#calc");
+    if (calc) {
+      let plans = []; try { plans = JSON.parse(calc.dataset.plans || "[]"); } catch (_) {}
+      const en = calc.dataset.lang === "en", fmt = (n) => Math.round(n).toLocaleString("en-US");
+      const val = (k) => Math.max(0, Number(calc.querySelector(`[data-calc="${k}"]`)?.value) || 0);
+      const out = (k, v) => { const el = calc.querySelector(`[data-calc-o="${k}"]`); if (el) el.textContent = v; };
+      const run = () => {
+        const br = val("branches"), mo = val("orders") * 30, hrs = (mo * val("minutes")) / 60;
+        out("hours", fmt(hrs)); out("value", fmt(hrs * val("rate")));
+        // نفس حدود الباقات في صفحة الأسعار: الأساسية 500 طلب/فرعين، النمو 2000 طلب/5 فروع، الاحترافية بلا حدود
+        const i = mo <= 500 && br <= 2 ? 0 : mo <= 2000 && br <= 5 ? 1 : 2, p = plans[Math.min(i, plans.length - 1)];
+        if (p) { out("plan", p.n); out("planp", (en ? "Suitable plan · SAR " : "الباقة المناسبة · ") + p.price + (en ? "/mo" : " ر.س شهرياً")); }
+      };
+      calc.querySelectorAll("[data-calc]").forEach((x) => (x.oninput = run)); run();
+    }
+
     // ظهور تدريجي
     const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }) : null;
     if (io) observers.push(io);
@@ -137,6 +154,7 @@
 
     expireNew();
     bindWaDemo();
+    bindFx();
     bindTracking();
     if (page === "landing") bindLanding(); else bindDoc();
   }
@@ -319,6 +337,76 @@
       else if (!e.isIntersecting && timer) { clearInterval(timer); timer = null; }
     }), { threshold: 0.2 });
     io.observe(svg); observers.push(io);
+  }
+
+  // -------------------------------------------------------------- v84: مزايا يشغّلها المدير (data-fx) + «جرّب بمطعمك»
+  let FX = null, FXP = null;
+  function loadFx() {
+    if (FX) return Promise.resolve(FX);
+    if (!FXP) FXP = (C.SUPABASE_URL ? fetch(`${C.SUPABASE_URL}/rest/v1/rpc/app_features`, { method: "POST", headers: { "Content-Type": "application/json", apikey: C.SUPABASE_ANON_KEY, Authorization: `Bearer ${C.SUPABASE_ANON_KEY}` }, body: "{}" })
+      .then((r) => (r.ok ? r.json() : {})) : Promise.resolve({})).catch(() => ({})).then((j) => (FX = j || {}));
+    return FXP;
+  }
+  function bindFx() {
+    const els = $$("[data-fx]"), tf = $("[data-try-form]");
+    if (!els.length && !tf) return;
+    loadFx().then((f) => {
+      els.forEach((el) => { el.hidden = !f[el.dataset.fx]; });
+      if (tf) { tf.hidden = !f.try_menu; const off = $("[data-try-off]"); if (off) off.hidden = !!f.try_menu; if (f.try_menu) bindTry(); }
+    });
+  }
+  function bindTry() {
+    const f = $("#try-form"); if (!f || f.__b) return; f.__b = true;
+    const en = lang === "en", tr = (a, e) => (en ? e : a), msg = $("#try-msg");
+    const FN = `${C.SUPABASE_URL}/functions/v1/whatsapp`;
+    const esc = (x) => String(x ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const money = (n) => (Number(n) || 0) > 0 ? `${Number(n).toFixed(Number(n) % 1 ? 2 : 0)} ${tr("ر.س", "SAR")}` : "";
+    let T = null, hist = [], cart = [];
+    const fileB64 = (file) => new Promise((res, rej) => {
+      const img = new Image(), u = URL.createObjectURL(file);
+      img.onload = () => { const max = 1800, k = Math.min(1, max / Math.max(img.width, img.height)); const cv = document.createElement("canvas"); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u); res(cv.toDataURL("image/jpeg", 0.85).split(",")[1]); };
+      img.onerror = () => { URL.revokeObjectURL(u); rej(new Error("img")); }; img.src = u;
+    });
+    const bubble = (dir, text) => { const box = $("#try-chat"), d = document.createElement("div"); d.className = "wd-m " + dir; d.innerHTML = `<p>${esc(text).replace(/\n/g, "<br>")}</p><small>${dir === "in" ? "✓✓" : ""}</small>`; box.appendChild(d); box.scrollTop = box.scrollHeight; };
+    const drawCart = () => { const c = $("#try-cart"); if (!cart.length) { c.hidden = true; return; } c.hidden = false; const sum = cart.reduce((a, l) => a + l.price * l.qty, 0);
+      c.innerHTML = `<b>🛒 ${tr("سلة العميل", "Customer cart")}</b>${cart.map((l) => `<div>${l.qty} × ${esc(l.name)} <span>${money(l.price * l.qty)}</span></div>`).join("")}<div class="try-sum">${tr("المجموع", "Total")} <span>${money(sum)}</span></div><small>${tr("بعدها يرسل موقعه، والطلب يروح لأقرب فرع وينزل على شاشة الكاشير.", "Next the customer shares a location and the order goes to the nearest branch's cashier screen.")}</small>`; };
+    const send = async (text) => {
+      text = String(text || "").trim(); if (!text || !T) return;
+      const inpt = $("#try-in input"); inpt.value = ""; bubble("in", text); hist.push({ r: "u", t: text });
+      const typing = document.createElement("div"); typing.className = "wd-m out"; typing.innerHTML = "<p>…</p>"; $("#try-chat").appendChild(typing);
+      try {
+        const r = await fetch(`${FN}?action=try_chat`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: T.token, message: text, hist: hist.slice(-8), cart: cart.map((l) => ({ id: l.id, qty: l.qty })) }) });
+        const j = await r.json(); typing.remove();
+        if (j.error) return bubble("out", j.error);
+        (j.add || []).forEach((a) => { const l = cart.find((x) => x.id === a.id); if (l) l.qty += a.qty; else cart.push({ ...a }); });
+        bubble("out", j.reply || "👍"); hist.push({ r: "b", t: j.reply || "" }); drawCart(); track("try_chat", {});
+        if (j.done) $("#try-in input").disabled = true;
+      } catch (_) { typing.remove(); bubble("out", tr("صار خلل بالاتصال، جرّب مرة ثانية", "Connection problem, try again")); }
+    };
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      if (f.name.value.trim().length < 2) { f.name.focus(); return; }
+      const file = f.img.files && f.img.files[0]; if (!file) { msg.className = "ct-msg err"; msg.textContent = tr("اختر صورة المنيو", "Choose a menu photo"); return; }
+      const b = $("button[type=submit]", f); b.disabled = true; msg.className = "ct-msg"; msg.textContent = tr("⏳ نقرأ منيوك… (عادة أقل من دقيقة)", "⏳ Reading your menu… (usually under a minute)");
+      try {
+        const image = await fileB64(file);
+        const r = await fetch(`${FN}?action=try_scan`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image, mime: "image/jpeg", name: f.name.value, phone: f.phone.value }) });
+        const j = await r.json();
+        if (!r.ok || j.error) throw new Error(j.error || "err");
+        T = j; track("try_scan", { items: j.items });
+        $("#try-store").textContent = j.store;
+        $("#try-menu").innerHTML = `<div class="try-mh"><b>${esc(j.store)}</b><span>${tr("منيو إلكتروني", "Digital menu")} · ${j.items} ${tr("صنف", "items")}</span></div>` + j.categories.map((c) => `<div class="try-cat"><h4>${esc(c.emoji || "")} ${esc(c.name)}</h4>${c.items.map((i) => `<div class="try-it"><div><b>${esc(i.name)}</b>${i.description ? `<small>${esc(i.description)}</small>` : ""}</div><span>${money(i.price)}</span></div>`).join("")}</div>`).join("");
+        const first = (j.categories[0] || {}).items || [];
+        $("#try-chat").innerHTML = ""; bubble("out", tr(`هلا والله 👋 حياك في ${j.store}! وش تبي تطلب اليوم؟`, `Hi 👋 welcome to ${j.store}! What would you like today?`));
+        $("#try-sugg").innerHTML = [tr("وش عندكم؟", "What do you have?"), first[0] ? tr(`أبي ٢ ${first[0].name}`, `2 × ${first[0].name} please`) : "", tr("وش تنصحني؟", "What do you recommend?")].filter(Boolean).map((s) => `<button type="button" class="chip">${esc(s)}</button>`).join("");
+        $$("#try-sugg button").forEach((x) => (x.onclick = () => send(x.textContent)));
+        $("#try-in").onsubmit = (ev) => { ev.preventDefault(); send($("#try-in input").value); };
+        f.hidden = true; $("#try-out").hidden = false; $("#try-out").scrollIntoView({ behavior: "smooth", block: "start" });
+        msg.textContent = "";
+      } catch (err) { msg.className = "ct-msg err"; msg.textContent = err && err.message && err.message !== "err" && err.message !== "img" ? err.message : tr("ما قدرنا نقرأ الصورة، جرّب صورة أوضح", "We couldn't read that photo, try a clearer one"); }
+      b.disabled = false;
+    };
   }
 
   // -------------------------------------------------------------- نموذج التواصل

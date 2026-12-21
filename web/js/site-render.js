@@ -106,13 +106,15 @@
   const slug = (s, i) => "s" + i + "-" + String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 40);
   function md(src) {
     const lines = String(src || "").replace(/\r/g, "").split("\n");
-    let out = "", list = null, para = [], hi = 0;
+    let out = "", list = null, para = [], hi = 0, code = null;
     const toc = [];
     const flushP = () => { if (para.length) { out += `<p>${inline(para.join(" "))}</p>`; para = []; } };
     const flushL = () => { if (list) { out += `</${list}>`; list = null; } };
     for (const raw of lines) {
       const l = raw.trimEnd();
       let m;
+      if (/^```/.test(l.trim())) { if (code) { out += `<pre class="code" dir="ltr"><code>${esc(code.join("\n"))}</code></pre>`; code = null; } else { flushP(); flushL(); code = []; } continue; } // v85: كود
+      if (code) { code.push(raw); continue; }
       if (!l.trim()) { flushP(); flushL(); continue; }
       if ((m = l.match(/^(#{1,3})\s+(.*)$/))) {
         flushP(); flushL();
@@ -135,9 +137,9 @@
   const brandName = (c, lang) => L(c.brand, "name", lang);
 
   // ---- صفحات الأقسام المستقلة (للأرشفة): كل قسم له رابط وعنوان ووصف خاص
-  const SLUG = { features: "features", how: "how-it-works", roles: "roles", demo: "demo", pricing: "pricing", security: "security", faq: "faq", contact: "contact", whatsapp: "whatsapp", partners: "partners", integrations: "features", zid: "zid" };
+  const SLUG = { features: "features", how: "how-it-works", roles: "roles", demo: "demo", pricing: "pricing", security: "security", faq: "faq", contact: "contact", whatsapp: "whatsapp", partners: "partners", integrations: "features", zid: "zid", try: "try" };
   const PAGES = ["features", "how", "roles", "demo", "pricing", "whatsapp", "security", "faq", "contact"];
-  const PAGES_HIDDEN = ["partners", "zid"]; // صفحات مفهرسة بدون ظهور في القوائم
+  const PAGES_HIDDEN = ["partners", "zid", "try"]; // صفحات مفهرسة بدون ظهور في القوائم
   const secHref = (key, lang) => (lang === "en" ? "en/" : "") + (SLUG[key] || key);
   const fixLink = (u, lang) => { const m = /^#(\w+)$/.exec(String(u || "")); return m && SLUG[m[1]] ? secHref(m[1], lang) : u; };
   const META = {
@@ -151,6 +153,7 @@
     security: { ar: ["الأمان والخصوصية في مسار", "كيف يحمي مسار بيانات متجرك وعملائك: صلاحيات الأدوار وعزل بيانات كل متجر."], en: ["Security and privacy at Msar", "How Msar protects your store and customer data: role-based access and per-store data isolation."] },
     faq: { ar: ["الأسئلة الشائعة عن مسار", "إجابات عن أكثر الأسئلة شيوعاً حول مسار وربطه مع زد والأسعار والتشغيل."], en: ["Msar frequently asked questions", "Answers to the most common questions about Msar, its Zid integration, pricing and operation."] },
     contact: { ar: ["تواصل مع مسار", "أرسل لنا طلبك أو استفسارك وسنتواصل معك قريباً."], en: ["Contact Msar", "Send us your request or question and we will get back to you soon."] },
+    try: { ar: ["جرّب مسار بمطعمك: منيو إلكتروني وشات ذكي من صورة منيوك", "ارفع صورة منيو مطعمك أو متجرك، وخلال دقيقة تشوف منيو إلكتروني باسمك وتجرب الشات الذكي اللي يستقبل طلبات الواتساب، مجاناً وبدون تسجيل."], en: ["Try Msar with your own menu: a digital menu and smart chat from a photo", "Upload a photo of your menu and within a minute see a digital menu with your name and try the smart chat that takes WhatsApp orders, free and without signing up."] },
     zid: { ar: ["مسار برو في سوق تطبيقات زد: طريقة الاشتراك والتثبيت", "خطوات الاشتراك في مسار برو من لوحة متجرك في زد: تجربة مجانية، الباقات والأسعار شاملة الضريبة، وإكمال إعداد الفروع."], en: ["Msar Pro in the Zid App Market: how to subscribe and install", "Steps to subscribe to Msar Pro from your Zid store dashboard: a free trial, plans and VAT-inclusive prices, and finishing branch setup."] },
   };
 
@@ -182,7 +185,7 @@
       <div class="ftr-brand"><a class="logo logo-inv" href="${t.home}"><img src="${esc(c.brand.logo)}" alt="" width="40" height="40"><span>${esc(brandName(c, lang))}</span></a>
         <p>${esc(L(c.brand, "about", lang) || L(c.seo, "desc", lang))}</p>${soc ? `<div class="soc">${soc}</div>` : ""}</div>
       <div><h4>${t.f_links}</h4>${t.nav.slice(0, 5).map(([h, l]) => `<a href="${h.startsWith("#") ? t.home + h : h}">${esc(l)}</a>`).join("")}<a href="${lang === "en" ? "en/blog" : "blog"}">${lang === "en" ? "Blog" : "المدونة"}</a>${lang === "en" ? "" : '<a href="tools/whatsapp-order-cost/">حاسبة تكلفة طلبات واتساب</a><a href="tools/delivery-commission/">حاسبة عمولة التوصيل</a>'}<a href="${secHref("zid", lang)}">${c.zid ? L(c.zid, "card_k", lang) : (lang === "en" ? "Our partners" : "شركاؤنا")}</a></div>
-      <div><h4>${t.f_legal}</h4><a href="terms${q}">${t.terms}</a><a href="privacy${q}">${t.privacy}</a><a href="guide${q}">${t.guide}</a><a href="support${q}">${t.support}</a><a href="data-deletion${q}">${lang === "en" ? "Data deletion" : "حذف البيانات"}</a><a href="${lang === "en" ? "en/partners" : "partners"}" class="ftr-soft">${lang === "en" ? "Partners" : "شركاء مسار"}</a></div>
+      <div><h4>${t.f_legal}</h4><a href="terms${q}">${t.terms}</a><a href="privacy${q}">${t.privacy}</a><a href="guide${q}">${t.guide}</a><a href="developers${q}">${lang === "en" ? "Developers (API)" : "المطورين والربط (API)"}</a><a href="support${q}">${t.support}</a><a href="data-deletion${q}">${lang === "en" ? "Data deletion" : "حذف البيانات"}</a><a href="${lang === "en" ? "en/partners" : "partners"}" class="ftr-soft">${lang === "en" ? "Partners" : "شركاء مسار"}</a></div>
       <div><h4>${t.f_contact}</h4>${k.email ? `<a href="mailto:${esc(k.email)}">${ic("mail")} <span dir="ltr">${esc(k.email)}</span></a>` : ""}
         ${wa ? `<a href="${wa}" target="_blank" rel="noopener">${ic("chat")} <span dir="ltr">${esc(k.whatsapp)}</span></a>` : ""}
         ${k.phone ? `<a href="tel:${esc(k.phone)}">${ic("phone")} <span dir="ltr">${esc(k.phone)}</span></a>` : ""}
@@ -214,6 +217,20 @@
     </div></section>`);
   }
 
+  // ------------------------------------------------------------------ حاسبة التوفير (تقديرية)
+  function calcHtml(c, lang) {
+    const k = c.calc; if (!k) return "";
+    const EN = lang === "en", tr = (a, e) => (EN ? e : a);
+    const f = (id, lbl, v, min, max, step) => `<label><span>${esc(lbl)}</span><input type="number" inputmode="decimal" data-calc="${id}" value="${esc(v)}" min="${min}" max="${max}" step="${step}"></label>`;
+    const plans = ((c.pricing || {}).plans || []).filter((p) => p.price != null && p.price !== "").map((p) => ({ n: L(p, "name", lang), price: Number(p.price) }));
+    return `<div class="calc reveal" id="calc" data-plans='${esc(JSON.stringify(plans))}' data-lang="${lang}">
+      <h3>${esc(tr("🧮 احسب وش يوفّر لك مسار", "🧮 Estimate what Msar saves you"))}</h3>
+      <p class="small">${esc(tr("حط أرقامك: كم دقيقة تروح على كل طلب في التوزيع والاتصال بالمندوب ومتابعة العميل؟", "Enter your numbers: how many minutes go into dispatching, calling the driver and updating the customer per order?"))}</p>
+      <div class="calc-in">${f("branches", tr("عدد الفروع", "Branches"), k.branches, 1, 200, 1)}${f("orders", tr("طلبات التوصيل يومياً", "Delivery orders per day"), k.orders, 1, 5000, 1)}${f("minutes", tr("دقائق متابعة يدوية لكل طلب", "Manual minutes per order"), k.minutes, 0.5, 30, 0.5)}${f("rate", tr("تكلفة ساعة الموظف (ر.س)", "Staff cost per hour (SAR)"), k.rate, 5, 500, 1)}</div>
+      <div class="calc-out" aria-live="polite"><div><b data-calc-o="hours">—</b><span>${esc(tr("ساعة شغل يدوي بالشهر", "manual hours a month"))}</span></div><div><b data-calc-o="value">—</b><span>${esc(tr("ر.س قيمتها بالشهر", "SAR worth per month"))}</span></div><div><b data-calc-o="plan">—</b><span data-calc-o="planp">${esc(tr("الباقة المناسبة", "Suitable plan"))}</span></div></div>
+      <p class="pnote">${esc(tr("تقدير تقريبي حسب الأرقام اللي تدخلها، مو وعد. الباقة المقترحة حسب عدد الطلبات والفروع، والأسعار قبل الضريبة.", "A rough estimate based on your inputs, not a promise. The suggested plan follows your order volume and branches; prices exclude VAT."))}</p></div>`;
+  }
+
   // ------------------------------------------------------------------ الصفحة الرئيسية
   function landing(c, lang, which) {
     const t = T[lang], h = c.hero;
@@ -232,7 +249,7 @@
           <h1 class="reveal">${titleHtml}</h1>
           <p class="lead reveal">${esc(L(h, "sub", lang))}</p>
           <div class="hero-cta reveal">
-            <a class="btn btn-pri btn-lg" href="${startHref}">${esc(L(h, "cta1", lang))} ${ic("arrow", "flip")}</a>
+            <a class="btn btn-pri btn-lg" href="${c.paths ? "#start" : startHref}">${esc(L(h, "cta1", lang))} ${ic("arrow", "flip")}</a>
             <a class="btn btn-out btn-lg" href="${c.video?.id && c.sections?.video !== false ? "#video" : secHref("demo", lang)}">${ic("play")} ${esc(L(h, "cta2", lang))}</a>
           </div>
           <ul class="hero-ticks reveal">${(c.trust?.[lang] || []).slice(0, 3).map((x) => `<li>${ic("check")} ${esc(x)}</li>`).join("")}</ul>
@@ -308,6 +325,7 @@
           <ul class="checks">${(p[`f_${lang}`] || p.f_ar || []).map((x) => `<li>${ic("check")} ${esc(x)}</li>`).join("")}</ul></div>`; }).join("")}</div>
       ${pr.wa_note_ar ? `<div class="plan-wa reveal"><span>${ic("chat")}</span><div><b>${esc(L(pr, "wa_note", lang))}</b><p>${esc(L(pr, "wa_sub", lang))}</p></div><a class="btn btn-out btn-s" href="${secHref("whatsapp", lang)}">${esc(lang === "en" ? "New · Learn more" : "جديد · اعرف أكثر")}</a></div>` : ""}
       <p class="pnote reveal">${esc(L(pr, "note", lang))}</p>
+      ${calcHtml(c, lang)}
     </div></section>`);
 
     const security = sec(c, "security", `<section class="sect sec-dark" id="security"><div class="wrap sec-grid">
@@ -325,7 +343,8 @@
     const tr = (ar, en) => (EN ? en : ar);
     const signupHref = lang === "en" ? "signup?lang=en" : "signup";
     const soonBtn = `<a class="btn btn-pri btn-lg" href="${signupHref}" data-ev="wa_trial_click">${ic("chat")} ${esc(L(W, "trial", lang) || tr("جرّب 7 أيام مجاناً", "Try it free for 7 days"))}</a>`;
-    const zidBtn = `<a class="btn btn-out btn-lg" href="${esc(safeUrl(c.links.zid_market || ""))}" target="_blank" rel="noopener">${esc(tr("عندك متجر زد؟ ثبّت مسار", "On Zid? Install Msar"))}</a>`;
+    const zidBtn = `<a class="btn btn-out btn-lg" href="${esc(safeUrl(c.links.zid_market || ""))}" target="_blank" rel="noopener">${esc(tr("عندك متجر زد؟ مشمولة في النمو والاحترافية", "On Zid? Included in Growth & Pro"))}</a>`;
+    const tryBtn = (cls = "btn-out") => `<a class="btn ${cls} btn-lg" href="${secHref("try", lang)}" data-fx="try_menu" hidden>🍽️ ${esc(tr("جرّب بمطعمك", "Try with your menu"))}</a>`;
     const waStore = brandName(c, lang);
     const msgs = [
       ["in", tr("السلام عليكم، وش عندكم اليوم؟", "Hi! What do you have today?")],
@@ -359,13 +378,13 @@
     const waFacts = `<ul class="wd-facts">${(W.facts || []).map((f) => `<li>${ic("check")} ${esc(L(f, "t", lang))}</li>`).join("")}</ul>`;
     const waTeaser = `<section class="sect wa-s wa-home" id="whatsapp"><div class="wrap wa-grid">
       <div class="wa-txt reveal"><span class="pill pill-new">${ic("chat")} ${esc(soon)} · ${esc(L(W, "kicker", lang))}</span><h2>${esc(L(W, "title", lang))}</h2><p class="lead">${esc(L(W, "sub", lang))}</p>${waFacts}
-        <div class="hero-cta">${soonBtn}<a class="btn btn-out btn-lg" href="${secHref("whatsapp", lang)}">${esc(tr("شوف كيف يشتغل", "See how it works"))}</a></div><p class="wd-note">${esc(L(W, "nocard", lang))}</p></div>
+        <div class="hero-cta">${soonBtn}<a class="btn btn-out btn-lg" href="${secHref("whatsapp", lang)}">${esc(tr("شوف كيف يشتغل", "See how it works"))}</a>${tryBtn()}</div><p class="wd-note">${esc(L(W, "nocard", lang))}</p></div>
       <div class="wa-vis reveal">${waDemo(false)}</div></div></section>`;
     const waFaq = (W.faq || []).length ? `<section class="sect"><div class="wrap narrow">${head(tr("أسئلة", "FAQ"), tr("أسئلة شائعة عن الطلب عبر واتساب", "WhatsApp ordering FAQ"))}
       <div class="faq">${W.faq.map((f) => `<details class="reveal"><summary>${esc(L(f, "q", lang))}<span class="pm"></span></summary><div class="ans">${esc(L(f, "a", lang))}</div></details>`).join("")}</div></div></section>` : "";
     const waPage = `<section class="sect wa-s wa-hero" id="whatsapp"><div class="wrap wa-grid">
       <div class="wa-txt"><span class="pill pill-new">${ic("chat")} ${esc(soon)} · ${esc(L(W, "kicker", lang))}</span><h2>${esc(L(W, "title", lang))}</h2><p class="lead">${esc(L(W, "sub", lang))}</p>${waFacts}
-        <div class="hero-cta">${soonBtn}${zidBtn}</div><p class="wd-note">${esc(L(W, "nocard", lang))}</p></div>
+        ${W.price_ar ? `<p class="wd-price">${esc(L(W, "price", lang))}</p>` : ""}<div class="hero-cta">${soonBtn}${zidBtn}${tryBtn()}</div><p class="wd-note">${esc(L(W, "nocard", lang))}</p></div>
       <div class="wa-vis">${waDemo(true)}</div></div></section>
       <section class="sect sect-alt"><div class="wrap">${head(tr("ليش", "Why"), tr("كل شي داخل محادثة وحدة", "Everything inside one conversation"))}
       <div class="fgrid">${(W.points || []).map((f, i) => `<article class="fcard reveal" style="--d:${(i % 3) * 70}ms"><div class="fic c${i % 4}">${ic(f.icon)}</div><h3>${esc(L(f, "t", lang))}</h3><p>${esc(L(f, "d", lang))}</p></article>`).join("")}</div></div></section>
@@ -404,6 +423,27 @@
       <section class="sect sect-alt" id="zid-faq"><div class="wrap narrow">${head(L(Z, "faq_k", lang), L(Z, "faq_t", lang))}
         <div class="faq">${(Z.faq || []).map((f) => `<details class="reveal"><summary>${esc(L(f, "q", lang))}<span class="pm"></span></summary><div class="ans">${esc(L(f, "a", lang))}</div></details>`).join("")}</div>
         <p class="pnote reveal">${esc(L(Z, "note", lang))}</p></div></section>`;
+    // ---- v84: جرّب بمطعمك (تظهر لما يشغّلها المدير: try_menu)
+    const tryPage = `<section class="sect try-s" id="try"><div class="wrap">
+      <div class="try-head"><span class="pill pill-new">${ic("zap")} ${esc(tr("مجاناً · بدون تسجيل", "Free · no sign-up"))}</span><h2>${esc(tr("جرّب مسار بمطعمك", "Try Msar with your own menu"))}</h2>
+        <p class="lead">${esc(tr("ارفع صورة منيوك، وخلال دقيقة تشوف منيو إلكتروني باسم مطعمك، وتكلم الشات الذكي كأنك عميل يطلب منك في الواتساب.", "Upload a photo of your menu. In about a minute you'll see a digital menu with your name and can chat with the smart assistant as if you were a customer ordering on WhatsApp."))}</p></div>
+      <div class="try-off" data-try-off hidden>${esc(tr("التجربة متوقفة مؤقتاً.", "The demo is paused for now."))} <a href="${signupHref}">${esc(tr("سجّل وجرّب 7 أيام مجاناً", "Sign up for a 7-day free trial"))}</a></div>
+      <form class="try-form" id="try-form" data-try-form hidden novalidate>
+        <div class="g2"><label><span>${esc(tr("اسم المطعم أو المتجر", "Restaurant or store name"))}</span><input name="name" required minlength="2" maxlength="60" autocomplete="organization"></label>
+        <label><span>${esc(tr("جوالك (اختياري، عشان نساعدك تكمل)", "Your phone (optional, so we can help)"))}</span><input name="phone" dir="ltr" inputmode="tel" maxlength="20" autocomplete="tel"></label></div>
+        <label class="try-drop"><input type="file" name="img" accept="image/jpeg,image/png,image/webp" required><span>${ic("layers")} <b>${esc(tr("اختر صورة المنيو", "Choose a menu photo"))}</b><small>${esc(tr("JPG أو PNG · صورة واضحة للمنيو المطبوع أو لوحة المحل", "JPG or PNG · a clear photo of your printed menu or board"))}</small></span></label>
+        <button class="btn btn-pri btn-lg btn-block" type="submit">${esc(tr("اقرأ منيوي ✨", "Read my menu ✨"))}</button>
+        <p class="ct-msg" id="try-msg" role="status"></p>
+        <p class="pnote">${esc(tr("الصورة تُقرأ بالذكاء الاصطناعي لهالتجربة بس، وتنحذف بعد 30 يوم.", "The photo is read by AI for this demo only and deleted after 30 days."))}</p></form>
+      <div id="try-out" hidden>
+        <div class="try-grid"><div class="try-menu" id="try-menu"></div>
+          <div><div class="wd-phone"><div class="wd-notch"></div><div class="wd-top"><span class="wd-av">${ic("chat")}</span><div><b id="try-store"></b><small>${esc(tr("الشات الذكي · تجربة", "Smart chat · demo"))}</small></div></div>
+            <div class="wd-chat try-chat" id="try-chat"></div>
+            <form class="try-in" id="try-in"><input maxlength="300" placeholder="${esc(tr("اكتب كأنك عميل: وش عندكم؟", "Type like a customer: what do you have?"))}"><button type="submit" aria-label="send">${ic("arrow")}</button></form></div>
+            <div class="try-cart" id="try-cart" hidden></div>
+            <div class="try-sugg" id="try-sugg"></div></div></div>
+        <div class="wd-band"><div><h3>${esc(tr("عجبك؟ خلّ عملاءك يطلبون كذا من رقمك", "Like it? Let your customers order like this on your number"))}</h3><p>${esc(tr("سجّل الحين وجرّب 7 أيام مجاناً بدون بطاقة.", "Sign up now and try 7 days free, no card."))}</p></div><a class="btn btn-pri btn-lg" href="${signupHref}" data-ev="try_signup">${esc(tr("ابدأ مجاناً", "Start free"))} ${ic("arrow", "flip")}</a></div>
+      </div></div></section>`;
     const Pn = c.partners || {};
     const pJoin = lang === "en" ? "aff?join&lang=en" : "aff?join&lang=ar", pLogin = lang === "en" ? "aff?lang=en" : "aff?lang=ar";
     const partnersPage = `<section class="sect wa-s" id="partners"><div class="wrap wa-grid">
@@ -443,12 +483,23 @@
 
     const cta = sec(c, "cta", `<section class="cta"><div class="wrap cta-in reveal${c.cta?.img ? " has-img" : ""}"${c.cta?.img ? ` style="background-image:linear-gradient(120deg,rgba(20,79,116,.94),rgba(21,159,198,.78) 70%,rgba(115,174,70,.72)),url(&quot;${esc(c.cta.img)}&quot;)"` : ""}>
       <div class="cta-bg" aria-hidden="true">${roadBg(true)}</div>
-      <h2>${esc(L(c.cta, "title", lang))}</h2><p>${esc(L(c.cta, "sub", lang))}</p>
-      <div class="hero-cta"><a class="btn btn-wht btn-lg" href="${startHref}">${esc(t.start)} ${ic("arrow", "flip")}</a><a class="btn btn-gl btn-lg" href="${secHref("contact", lang)}">${esc(t.contact_k)}</a></div>
+      <h2>${esc(L(c.cta, which === "whatsapp" && c.cta.wa_title_ar ? "wa_title" : "title", lang))}</h2><p>${esc(L(c.cta, which === "whatsapp" && c.cta.wa_sub_ar ? "wa_sub" : "sub", lang))}</p>
+      <div class="hero-cta">${which === "whatsapp" ? `<a class="btn btn-wht btn-lg" href="${signupHref}" data-ev="wa_trial_click">${esc(L(W, "trial", lang) || tr("جرّب 7 أيام مجاناً", "Try it free for 7 days"))} ${ic("arrow", "flip")}</a>`
+        : c.paths ? `<a class="btn btn-wht btn-lg" href="${secHref("zid", lang)}">${esc(L(c.paths.zid, "t", lang))} ${ic("arrow", "flip")}</a><a class="btn btn-wht btn-lg" href="${signupHref}" data-ev="wa_trial_click">${ic("chat")} ${esc(tr("طلبات واتساب: جرّب مجاناً", "WhatsApp orders: try free"))}</a>`
+        : `<a class="btn btn-wht btn-lg" href="${startHref}">${esc(t.start)} ${ic("arrow", "flip")}</a>`}<a class="btn btn-gl btn-lg" href="${secHref("contact", lang)}">${esc(t.contact_k)}</a></div>
     </div></section>`);
+    // ---- اختيار طريق البداية: زد أو واتساب
+    const P = c.paths;
+    const paths = P ? `<section class="sect paths-s" id="start"><div class="wrap">${head(L(P, "k", lang), L(P, "t", lang))}
+      <div class="paths">
+        <div class="path reveal"><span class="logo-tile sm"><img src="img/partners/zid-${lang}.svg" alt="${esc(lang === "en" ? "Zid" : "زد")}" width="44" height="21" loading="lazy"></span><h3>${esc(L(P.zid, "t", lang))}</h3><p>${esc(L(P.zid, "d", lang))}</p><div class="path-p">${esc(L(P.zid, "p", lang))}</div>
+          <div class="path-b"><a class="btn btn-pri" href="${secHref("zid", lang)}">${esc(L(P.zid, "b", lang))} ${ic("arrow", "flip")}</a></div></div>
+        <div class="path path-wa reveal" style="--d:90ms"><span class="fic c1">${ic("chat")}</span><h3>${esc(L(P.wa, "t", lang))}</h3><p>${esc(L(P.wa, "d", lang))}</p><div class="path-p">${esc(L(P.wa, "p", lang))}</div>
+          <div class="path-b"><a class="btn btn-pri" href="${signupHref}" data-ev="wa_trial_click">${esc(L(P.wa, "b", lang))} ${ic("arrow", "flip")}</a><a class="btn btn-out" href="${secHref("whatsapp", lang)}">${esc(L(P.wa, "more", lang))}</a><a class="btn btn-out" href="${secHref("try", lang)}" data-fx="try_menu" hidden>🍽️ ${esc(tr("جرّب بمطعمك", "Try with your menu"))}</a></div></div>
+      </div></div></section>` : "";
 
     if (which && (PAGES.includes(which) || PAGES_HIDDEN.includes(which))) {
-      const parts = { features: features + integ, how, roles, demo, pricing, whatsapp: waPage, partners: partnersPage, zid: zidPage, security, faq, contact };
+      const parts = { features: features + integ, how, roles, demo, pricing, whatsapp: waPage, partners: partnersPage, zid: zidPage, try: tryPage, security, faq, contact };
       const mt = META[which][lang];
       const alt = secHref(which, lang === "en" ? "ar" : "en");
       const body = (parts[which] || "").replace("<h2>", "<h1>").replace("</h2>", "</h1>");
@@ -459,7 +510,7 @@
       ${head(t.features_k, lang === "en" ? "Explore Msar" : "تعرّف على مسار")}
       <div class="fgrid">${PAGES.filter((k) => c.sections?.[k] !== false).map((k, i) => `<a class="fcard xcard reveal" style="--d:${(i % 4) * 70}ms" href="${secHref(k, lang)}"><h3>${esc(META[k][lang][0].split(":")[0])}</h3><p>${esc(META[k][lang][1])}</p></a>`).join("")}</div>
     </div></section>`;
-    return `${header(c, lang, true)}<main id="main">${hero}${trust}${videoSec(c, lang)}${problem}${explore}${waTeaser}${ourPartners}${stats}${cta}</main>${footer(c, lang)}`;
+    return `${header(c, lang, true)}<main id="main">${hero}${paths}${trust}${videoSec(c, lang)}${problem}${explore}${waTeaser}${ourPartners}${stats}${cta}</main>${footer(c, lang)}`;
   }
 
   // ------------------------------------------------------------------ رسومات SVG متحركة
