@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # source files live in the repo; the old bundle (if present) never overwrites them
-      - run: if [ -f msar-bundle.tgz ]; then tar xzf msar-bundle.tgz --skip-old-files; fi; ls -la
+      - run: if [ -f msar-bundle.tgz ]; then tar xzf msar-bundle.tgz; fi; ls -la
       - uses: actions/setup-node@v4
         with:
           node-version: 20
