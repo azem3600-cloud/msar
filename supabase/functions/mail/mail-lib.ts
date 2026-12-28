@@ -1,4 +1,4 @@
-// v103 [مدار]: مكتبة بريد مسار برو — قالب HTML، MIME، SMTP وIMAP بلا مكتبات خارجية.
+// v104 [مدار]: مكتبة بريد مسار برو — قالب HTML، MIME، SMTP وIMAP بلا مكتبات خارجية.
 // دوال نقية + بروتوكول على اتصال مجرد (readLine/readExact/write) قابل للمحاكاة في الاختبارات.
 
 export interface MailConn {
@@ -11,26 +11,69 @@ export interface MailConn {
 export const escHtml = (s: unknown): string =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
 
-// قالب بريد احترافي بهوية مسار برو — نفس الشكل يظهر معاينةً في المنصة قبل الإرسال
-export function mailTemplateHtml(opts: { subject: string; bodyText: string; toName?: string }): string {
-  const paras = String(opts.bodyText || "").split(/\n{2,}/).map((p) =>
-    `<p style="margin:0 0 14px;font-size:16px;line-height:1.9;color:#123B3B">${escHtml(p).replace(/\n/g, "<br>")}</p>`).join("");
-  const greet = opts.toName ? `<p style="margin:0 0 14px;font-size:16px;line-height:1.9;color:#123B3B">مرحبًا ${escHtml(opts.toName)}،</p>` : "";
-  return `<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escHtml(opts.subject)}</title></head>
+// قوالب بريد مسار برو الأربعة (v104) — نفس المنطق في واجهة المدير (owner-mail.js) للمعاينة المطابقة
+export type MailTemplate = "official" | "simple" | "dark" | "friendly";
+export interface MailButton { label: string; url: string }
+export const MAIL_TEMPLATES: MailTemplate[] = ["official", "simple", "dark", "friendly"];
+export function validMailButton(b: unknown): MailButton | null {
+  if (!b || typeof b !== "object") return null;
+  const label = String((b as any).label || "").trim().slice(0, 60);
+  const url = String((b as any).url || "").trim().slice(0, 500);
+  if (!label || !url) return null;
+  let u: URL; try { u = new URL(url); } catch { throw new Error("رابط الزر غير صحيح"); }
+  if (u.protocol !== "https:") throw new Error("رابط الزر يجب أن يبدأ بـ https");
+  return { label, url };
+}
+
+  function buildMailHtml(esc, subject, bodyText, toName, template, button) {
+    const paras = (color) => String(bodyText || "").split(/\n{2,}/).map((p) =>
+      `<p style="margin:0 0 14px;font-size:16px;line-height:1.9;color:${color}">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+    const greet = (color) => toName ? `<p style="margin:0 0 14px;font-size:16px;line-height:1.9;color:${color}">مرحبًا ${esc(toName)}،</p>` : "";
+    const btn = (bg, fg, radius) => button && button.label && button.url
+      ? `<p style="margin:22px 0 6px"><a href="${esc(button.url)}" style="display:inline-block;background:${bg};color:${fg};text-decoration:none;font-weight:700;font-size:15px;padding:12px 26px;border-radius:${radius}">${esc(button.label)}</a></p>` : "";
+    const foot = (c1, c2, link) => `<div style="font-size:13px;color:${c1};line-height:1.9">مع خالص التحية،<br><b style="color:${c2}">فريق مسار برو</b><br><a href="mailto:info@msarpro.com" style="color:${link};text-decoration:none">info@msarpro.com</a> · <a href="https://msarpro.com" style="color:${link};text-decoration:none">msarpro.com</a></div><div style="font-size:11px;color:${c1};opacity:.75;margin-top:12px">مسار برو — ترخيص مهني FL-615669949 · نظم تقنية المعلومات</div>`;
+    const head = `<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>`;
+    if (template === "simple") return `${head}
+<body style="margin:0;padding:0;background:#ffffff;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;border-right:4px solid #73AE46;padding-right:4px">
+<tr><td style="padding:4px 28px 18px"><span style="font-size:20px;font-weight:800;color:#144F74">مسار برو</span> <span style="font-size:12px;color:#73AE46">● كل طلب في مساره</span></td></tr>
+<tr><td style="padding:0 28px">${greet("#263238")}${paras("#263238")}${btn("#144F74", "#ffffff", "6px")}</td></tr>
+<tr><td style="padding:22px 28px 4px;border-top:1px solid #eceff1">${foot("#78909c", "#144F74", "#159FC6")}</td></tr>
+</table></td></tr></table></body></html>`;
+    if (template === "dark") return `${head}
+<body style="margin:0;padding:0;background:#0b1c26;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b1c26;padding:28px 12px"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#123B3B;border-radius:20px;overflow:hidden;border:1px solid #F5A126">
+<tr><td align="center" style="padding:34px 32px 6px"><div style="font-size:30px;font-weight:800;color:#F5A126;letter-spacing:1px">مسار برو</div><div style="font-size:13px;color:#cfe8f3;margin-top:6px">كل طلب في مساره</div><div style="width:56px;height:3px;background:#F5A126;margin:18px auto 0;border-radius:2px"></div></td></tr>
+<tr><td style="padding:26px 38px 10px">${greet("#F4F9FB")}${paras("#e8f2f6")}${btn("#F5A126", "#123B3B", "999px")}</td></tr>
+<tr><td align="center" style="padding:18px 32px 30px">${foot("#9fc3d4", "#F5A126", "#F5A126")}</td></tr>
+</table></td></tr></table></body></html>`;
+    if (template === "friendly") return `${head}
+<body style="margin:0;padding:0;background:#eef7e9;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef7e9;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%">
+<tr><td align="center" style="padding:8px 0 16px"><span style="display:inline-block;background:#73AE46;color:#ffffff;font-size:18px;font-weight:800;padding:10px 28px;border-radius:999px">مسار برو 💚</span></td></tr>
+<tr><td style="background:#ffffff;border-radius:24px;padding:30px 32px;box-shadow:0 4px 18px rgba(20,79,116,.10)">${greet("#123B3B")}${paras("#33565f")}${btn("#73AE46", "#ffffff", "999px")}</td></tr>
+<tr><td align="center" style="padding:20px 16px 6px">${foot("#6d8a76", "#3d7a24", "#3d7a24")}</td></tr>
+</table></td></tr></table></body></html>`;
+    return `${head}
 <body style="margin:0;padding:0;background:#F4F9FB;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F9FB;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #dbe7ee">
 <tr><td style="background:linear-gradient(135deg,#144F74,#159FC6);padding:26px 32px">
 <div style="font-size:26px;font-weight:800;color:#ffffff">مسار برو <span style="color:#73AE46">●</span></div>
 <div style="font-size:13px;color:#cfe8f3;margin-top:4px">كل طلب في مساره</div></td></tr>
-<tr><td style="padding:30px 32px 8px">${greet}${paras}
-<p style="margin:22px 0 6px"><a href="https://msarpro.com" style="display:inline-block;background:#159FC6;color:#ffffff;text-decoration:none;font-weight:700;font-size:15px;padding:12px 26px;border-radius:10px">زيارة مسار برو</a></p>
+<tr><td style="padding:30px 32px 8px">${greet("#123B3B")}${paras("#123B3B")}${btn("#159FC6", "#ffffff", "10px")}
 </td></tr>
-<tr><td style="padding:18px 32px 26px;border-top:1px solid #e6eff4">
-<div style="font-size:13px;color:#5b7a8c;line-height:1.9">مع خالص التحية،<br><b style="color:#144F74">فريق مسار برو</b><br>
-<a href="mailto:info@msarpro.com" style="color:#159FC6;text-decoration:none">info@msarpro.com</a> · <a href="https://msarpro.com" style="color:#159FC6;text-decoration:none">msarpro.com</a></div>
-<div style="font-size:11px;color:#93a9b6;margin-top:12px">مسار برو — ترخيص مهني FL-615669949 · نظم تقنية المعلومات</div>
+<tr><td style="padding:18px 32px 26px;border-top:1px solid #e6eff4">${foot("#5b7a8c", "#144F74", "#159FC6")}
 </td></tr></table></td></tr></table></body></html>`;
+  }
+
+export function mailTemplateHtml(opts: { subject: string; bodyText: string; toName?: string; template?: string; button?: MailButton | null }): string {
+  const t = MAIL_TEMPLATES.includes(opts.template as MailTemplate) ? opts.template : "official";
+  const button = opts.button === undefined ? { label: "زيارة مسار برو", url: "https://msarpro.com" } : opts.button;
+  return buildMailHtml(escHtml, opts.subject, opts.bodyText, opts.toName || "", t, button);
 }
 
 export const b64 = (s: string): string => {
@@ -211,4 +254,34 @@ export function parseRawMail(raw: string): ParsedMail {
     messageId: idOf(headers["message-id"]), inReplyTo: idOf(headers["in-reply-to"]) || idOf(headers["references"]),
     date: headers["date"] || null, text: text.trim(), html,
   };
+}
+
+
+// ---- ترجمة الرسائل الواردة (v104): عربي→إنجليزي، وغير العربي→عربي ----
+export function detectTargetLang(text: string): "ar" | "en" {
+  const t = String(text || "");
+  const ar = (t.match(/[\u0600-\u06FF]/g) || []).length;
+  const en = (t.match(/[A-Za-z]/g) || []).length;
+  return ar > en ? "en" : "ar";
+}
+export async function translateText(text: string, apiKey: string,
+  fetchFn: typeof fetch = fetch): Promise<{ translation: string; lang: "ar" | "en" }> {
+  if (!apiKey) throw new Error("الترجمة غير مفعّلة: مفتاح GEMINI_API_KEY غير موجود في بيئة الدوال");
+  const lang = detectTargetLang(text);
+  const target = lang === "ar" ? "Arabic" : "English";
+  const r = await fetchFn("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+    signal: AbortSignal.timeout(30000),
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: `You are a professional translator. Translate the email message into ${target}. Output only the translation, preserving paragraphs, names, numbers and links. Do not add explanations.` }] },
+      contents: [{ role: "user", parts: [{ text: String(text || "").slice(0, 12000) }] }],
+      generationConfig: { temperature: 0.2, thinkingConfig: { thinkingBudget: 0 } },
+    }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`تعذرت الترجمة (${r.status})`);
+  const translation = (j.candidates?.[0]?.content?.parts ?? []).map((x: any) => x.text ?? "").join("").trim();
+  if (!translation) throw new Error("تعذرت الترجمة: رد فارغ");
+  return { translation, lang };
 }

@@ -1,9 +1,9 @@
-// v103 [مدار]: Edge Function mail — إرسال/استقبال بريد info@msarpro.com (Hostinger)
+// v104 [مدار]: Edge Function mail — إرسال/استقبال بريد info@msarpro.com (Hostinger)
 // actions: send (مالك فقط) | poll (مالك أو x-cron-key = MAIL_CRON_KEY)
 // انشر بدون Verify JWT مثل بقية الدوال؛ التحقق هنا: JWT + دور owner من profiles.
 // كلمة مرور الصندوق تُقرأ من mail_settings بمفتاح الخدمة ولا تخرج في أي رد.
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { imapFetchNew, mailTemplateHtml, parseRawMail, smtpSend, type MailConn } from "./mail-lib.ts";
+import { imapFetchNew, mailTemplateHtml, parseRawMail, smtpSend, translateText, validMailButton, type MailConn } from "./mail-lib.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   { auth: { persistSession: false, autoRefreshToken: false } });
@@ -83,7 +83,8 @@ async function doSend(b: Record<string, unknown>) {
   const inReplyTo = b.in_reply_to ? String(b.in_reply_to).replace(/[<>]/g, "") : null;
   const messageId = `${crypto.randomUUID()}@msarpro.com`;
   const threadKey = String(b.thread_key || (leadId ? `lead-${leadId}` : messageId));
-  const bodyHtml = mailTemplateHtml({ subject, bodyText, toName });
+  const button = b.button === undefined ? undefined : (b.button === "none" || b.button === null ? null : validMailButton(b.button));
+  const bodyHtml = mailTemplateHtml({ subject, bodyText, toName, template: String(b.template || "official"), button });
   const conn = await tlsConn(s.smtp_host, s.smtp_port);
   await smtpSend(conn, { username: s.username, password: s.password },
     { from: s.username, fromName: "مسار برو", to, subject, bodyText, bodyHtml, messageId, inReplyTo });
@@ -129,6 +130,19 @@ async function doPoll() {
   return { ok: true, fetched: messages.length, inserted, last_uid: maxUid };
 }
 
+
+async function doTranslate(b: Record<string, unknown>) {
+  const id = Number(b.id);
+  if (!id) throw new Error("رقم الرسالة مطلوب");
+  const { data: msg } = await db.from("mail_messages").select("id,subject,body_text,translation,translation_lang").eq("id", id).maybeSingle();
+  if (!msg) throw new Error("الرسالة غير موجودة");
+  if (msg.translation) return { ok: true, id, translation: msg.translation, lang: msg.translation_lang, cached: true };
+  const key = Deno.env.get("GEMINI_API_KEY") || "";
+  const { translation, lang } = await translateText(`${msg.subject}\n\n${msg.body_text}`, key);
+  await db.from("mail_messages").update({ translation, translation_lang: lang }).eq("id", id);
+  return { ok: true, id, translation, lang, cached: false };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
@@ -139,6 +153,7 @@ Deno.serve(async (req) => {
     if (action === "poll" && cronOk) return json(await doPoll());
     if (!(await isOwner(req))) return json({ error: "غير مصرح" }, 403);
     if (action === "send") return json(await doSend(b));
+    if (action === "translate") return json(await doTranslate(b));
     if (action === "poll") return json(await doPoll());
     return json({ error: "إجراء غير معروف" }, 400);
   } catch (e) {
