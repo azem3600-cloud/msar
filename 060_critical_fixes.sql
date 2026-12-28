@@ -81,6 +81,23 @@ create unique index if not exists aff_earnings_source_uq
 update public.aff_earnings set status = 'void', void_reason = 'احتساب قديم بلا دفع مؤكد (v102)', voided_at = now()
  where source_id is null and status in ('pending','approved');
 
+create table if not exists public.billing_payments (
+  id bigserial primary key,
+  store_id int not null references public.stores(id) on delete cascade,
+  provider text not null check (provider in ('manual','moyasar','tap','polar','stripe')),
+  kind text not null default 'subscription' check (kind in ('subscription','renewal','addon')),
+  plan text check (plan is null or plan in ('starter','growth','pro')),
+  months int not null default 1 check (months between 1 and 24),
+  amount numeric(10,2) not null check (amount >= 0),
+  currency text not null default 'SAR',
+  status text not null default 'pending' check (status in ('pending','paid','failed','refunded','cancelled')),
+  provider_ref text, checkout_url text,
+  meta jsonb not null default '{}'::jsonb,
+  created_by uuid, paid_at timestamptz, applied_at timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table public.billing_payments enable row level security;
+revoke insert, update, delete on public.billing_payments from anon, authenticated;
 alter table public.billing_payments drop constraint if exists billing_payments_provider_check;
 alter table public.billing_payments add constraint billing_payments_provider_check
   check (provider in ('manual','moyasar','tap','polar','stripe','zid','salla'));
