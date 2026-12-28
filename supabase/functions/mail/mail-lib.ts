@@ -285,3 +285,98 @@ export async function translateText(text: string, apiKey: string,
   if (!translation) throw new Error("تعذرت الترجمة: رد فارغ");
   return { translation, lang };
 }
+
+// ---- مساعد البريد بالذكاء الاصطناعي (v105): توليد رد / ترجمة احترافية / تحسين صياغة ----
+// كل إجراء يرجع نصًا فقط للمراجعة والتعديل في المحرر؛ لا إرسال تلقائي أبدًا.
+export type MailAiAction = "ai_reply" | "ai_translate" | "ai_improve";
+export interface MailAiContext {
+  text?: string;          // نص المدير الحالي (للترجمة/التحسين، أو ملاحظات للتوليد)
+  originalText?: string;  // رسالة العميل / طلب التواصل
+  threadText?: string;    // سياق خيط المحادثة
+  fromName?: string;
+  subject?: string;
+}
+
+// حقائق المنصة المعتمدة فقط — لا أسعار أو وعود خارجها
+export const MSAR_FACTS = [
+  "مسار برو: منصة توجيه طلبات وإدارة توصيل للمتاجر متعددة الفروع (توجيه الطلب لأقرب فرع، شاشة كاشير لكل فرع، تطبيق مندوب مع تتبع، طلبات واتساب بمنيو إلكتروني).",
+  "باقات زد شاملة الضريبة شهريًا: الأساسية 69 ر.س لأول 3 أشهر ثم 86.25؛ النمو 89.70 لأول 3 أشهر ثم 149.50؛ الاحترافية 253 لأول 3 أشهر ثم 316.25.",
+  "باقة واتساب المباشرة: 90.85 ر.س شهريًا شاملة الضريبة، مع تجربة 7 أيام.",
+  "باقة الربط والتجهيز: 1,713.50 ر.س لمرة واحدة، ومجانًا حاليًا ضمن المقاعد المتبقية المحدودة.",
+  "التسجيل: msarpro.com/signup — والدعم عبر info@msarpro.com.",
+].join("\n");
+
+export function buildAiPrompt(action: MailAiAction, ctx: MailAiContext): { system: string; user: string } {
+  const clip = (s: unknown, n: number) => String(s ?? "").trim().slice(0, n);
+  if (action === "ai_translate") {
+    return {
+      system: [
+        "أنت مترجم أعمال محترف. حوّل نص البريد العربي التالي إلى إنجليزية أعمال طبيعية راقية كما يكتبها متحدث أصلي في مراسلات الشركات، لا ترجمة حرفية.",
+        "حافظ على المعنى كاملًا وعلى الأسماء والأرقام والروابط والفقرات. لا تضف معلومات أو وعودًا أو تحيات أو توقيعًا غير موجود في الأصل.",
+        "أخرج الترجمة فقط دون أي شرح.",
+      ].join("\n"),
+      user: clip(ctx.text, 12000),
+    };
+  }
+  if (action === "ai_improve") {
+    return {
+      system: [
+        "أنت محرر بريد أعمال محترف في مسار برو. افهم نص الرد التالي ثم حسّن صياغته ووضوحه واحترافيته وترتيبه.",
+        "نفس لغة النص الأصلي ونفس المعنى تمامًا: لا تضف وعودًا أو أسعارًا أو معلومات جديدة، ولا تحذف أي معلومة جوهرية، وحافظ على الأسماء والأرقام والروابط.",
+        "أسلوب مختصر واثق مهذب. لا تضف تحية باسم المستلم ولا توقيعًا (قالب البريد يضيفهما). أخرج النص المحسّن فقط دون شرح.",
+      ].join("\n"),
+      user: clip(ctx.text, 12000),
+    };
+  }
+  const original = clip(ctx.originalText, 6000);
+  const lang = original && detectTargetLang(original) === "ar" ? "English" : "العربية";
+  return {
+    system: [
+      "أنت فريق مسار برو وتكتب مسودة رد بريد على عميل محتمل أو صاحب طلب تواصل، ليراجعها المدير ويعدّلها قبل الإرسال.",
+      `اكتب الرد بـ${lang === "English" ? "الإنجليزية" : "العربية الفصيحة المبسطة بلهجة مهنية قريبة"} (نفس لغة رسالة العميل).`,
+      "الأسلوب: مهني مختصر واثق، يجيب عن سؤال العميل مباشرة، بلا إطالة وبلا وعود مطلقة وبلا مبالغة تسويقية.",
+      "استخدم فقط حقائق المنصة التالية عند الحاجة، ولا تخترع أسعارًا أو مزايا أو مواعيد خارجها؛ وإن سأل العميل عما لا تعرفه فاعرض أن يوضح احتياجه أو يجرّب المنصة بدل اختراع إجابة:",
+      MSAR_FACTS,
+      "لا تذكر زد إلا إن كانت رسالة العميل أو سياقها عن زد أصلًا.",
+      "لا تبدأ بتحية فيها اسم المستلم ولا تختم بتوقيع (قالب البريد يضيف التحية والتذييل). اختم بخطوة تالية واحدة واضحة إن ناسبت.",
+      "أخرج نص الرد فقط دون موضوع أو شرح.",
+    ].join("\n"),
+    user: [
+      ctx.fromName ? `اسم المرسل: ${clip(ctx.fromName, 120)}` : "",
+      ctx.subject ? `الموضوع: ${clip(ctx.subject, 200)}` : "",
+      original ? `رسالة العميل / طلب التواصل:\n${original}` : "",
+      ctx.threadText ? `سياق المحادثة السابقة:\n${clip(ctx.threadText, 6000)}` : "",
+      ctx.text ? `ملاحظات أو مسودة المدير (ابنِ عليها ولا تتجاهلها):\n${clip(ctx.text, 4000)}` : "",
+    ].filter(Boolean).join("\n\n"),
+  };
+}
+
+export async function geminiText(system: string, user: string, apiKey: string,
+  fetchFn: typeof fetch = fetch, temperature = 0.4): Promise<string> {
+  if (!apiKey) throw new Error("الذكاء الاصطناعي غير مفعّل: مفتاح GEMINI_API_KEY غير موجود في بيئة الدوال");
+  const r = await fetchFn("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+    signal: AbortSignal.timeout(45000),
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] },
+      contents: [{ role: "user", parts: [{ text: user }] }],
+      generationConfig: { temperature, thinkingConfig: { thinkingBudget: 0 } },
+    }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`تعذر طلب الذكاء الاصطناعي (${r.status})`);
+  const text = (j.candidates?.[0]?.content?.parts ?? []).map((x: any) => x.text ?? "").join("").trim();
+  if (!text) throw new Error("تعذر طلب الذكاء الاصطناعي: رد فارغ");
+  return text;
+}
+
+export async function aiMailText(action: MailAiAction, ctx: MailAiContext, apiKey: string,
+  fetchFn: typeof fetch = fetch): Promise<string> {
+  if (action !== "ai_reply" && !String(ctx.text ?? "").trim())
+    throw new Error(action === "ai_translate" ? "اكتب النص العربي أولًا ثم اضغط الترجمة" : "اكتب ردك أولًا ثم اضغط التحسين");
+  if (action === "ai_reply" && !String(ctx.originalText ?? "").trim() && !String(ctx.text ?? "").trim() && !String(ctx.subject ?? "").trim())
+    throw new Error("لا يوجد سياق لتوليد الرد: افتح الرد من طلب تواصل أو رسالة واردة، أو اكتب موضوعًا وملاحظة");
+  const { system, user } = buildAiPrompt(action, ctx);
+  return geminiText(system, user, apiKey, fetchFn, action === "ai_reply" ? 0.5 : 0.25);
+}

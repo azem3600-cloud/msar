@@ -1,9 +1,10 @@
-// v104 [مدار]: Edge Function mail — إرسال/استقبال بريد info@msarpro.com (Hostinger)
-// actions: send (مالك فقط) | poll (مالك أو x-cron-key = MAIL_CRON_KEY)
+// v105 [مدار]: Edge Function mail — إرسال/استقبال بريد info@msarpro.com (Hostinger)
+// actions: send/translate/ai_reply/ai_translate/ai_improve (مالك فقط) | poll (مالك أو x-cron-key = MAIL_CRON_KEY)
+// إجراءات الذكاء الاصطناعي ترجع نصًا للمراجعة فقط، لا ترسل ولا تحفظ شيئًا.
 // انشر بدون Verify JWT مثل بقية الدوال؛ التحقق هنا: JWT + دور owner من profiles.
 // كلمة مرور الصندوق تُقرأ من mail_settings بمفتاح الخدمة ولا تخرج في أي رد.
 import { createClient } from "jsr:@supabase/supabase-js@2";
-import { imapFetchNew, mailTemplateHtml, parseRawMail, smtpSend, translateText, validMailButton, type MailConn } from "./mail-lib.ts";
+import { aiMailText, imapFetchNew, mailTemplateHtml, parseRawMail, smtpSend, translateText, validMailButton, type MailAiAction, type MailConn } from "./mail-lib.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   { auth: { persistSession: false, autoRefreshToken: false } });
@@ -143,6 +144,37 @@ async function doTranslate(b: Record<string, unknown>) {
   return { ok: true, id, translation, lang, cached: false };
 }
 
+// v105: توليد رد / ترجمة احترافية / تحسين صياغة — نص للمراجعة فقط، بلا إرسال أو حفظ
+async function doAi(action: MailAiAction, b: Record<string, unknown>) {
+  const key = Deno.env.get("GEMINI_API_KEY") || "";
+  const ctx: Record<string, string> = {
+    text: String(b.text || ""), originalText: String(b.original_text || ""),
+    threadText: String(b.thread_text || ""), fromName: String(b.from_name || ""),
+    subject: String(b.subject || ""),
+  };
+  if (action === "ai_reply") {
+    const leadId = b.contact_request_id ? Number(b.contact_request_id) : null;
+    if (leadId) { // سياق طلب التواصل من قاعدة البيانات أصدق من الواجهة
+      const { data: lead } = await db.from("site_leads").select("name,email,message,store_url,branches").eq("id", leadId).maybeSingle();
+      if (lead) {
+        ctx.fromName = ctx.fromName || lead.name || "";
+        ctx.originalText = [lead.message || "",
+          lead.store_url ? `متجر العميل: ${lead.store_url}` : "",
+          lead.branches ? `عدد الفروع: ${lead.branches}` : ""].filter(Boolean).join("\n") || ctx.originalText;
+      }
+    }
+    const threadKey = String(b.thread_key || "");
+    if (threadKey && !ctx.threadText) {
+      const { data: rows } = await db.from("mail_messages").select("direction,from_addr,subject,body_text,created_at")
+        .eq("thread_key", threadKey).order("created_at", { ascending: false }).limit(6);
+      if (rows?.length) ctx.threadText = [...rows].reverse()
+        .map((r) => `${r.direction === "out" ? "مسار برو" : r.from_addr}: ${String(r.body_text || "").slice(0, 1500)}`).join("\n---\n");
+    }
+  }
+  const text = await aiMailText(action, ctx, key);
+  return { ok: true, text };
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
@@ -154,6 +186,7 @@ Deno.serve(async (req) => {
     if (!(await isOwner(req))) return json({ error: "غير مصرح" }, 403);
     if (action === "send") return json(await doSend(b));
     if (action === "translate") return json(await doTranslate(b));
+    if (action === "ai_reply" || action === "ai_translate" || action === "ai_improve") return json(await doAi(action, b));
     if (action === "poll") return json(await doPoll());
     return json({ error: "إجراء غير معروف" }, 400);
   } catch (e) {
