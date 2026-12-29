@@ -1,4 +1,4 @@
-// v104 [مدار]: مكتبة بريد مسار برو — قالب HTML، MIME، SMTP وIMAP بلا مكتبات خارجية.
+// v112 [مدار] مميزات Gmail: مرفقات وCc/Bcc وتنسيق غني + v104: مكتبة بريد مسار برو — قالب HTML، MIME، SMTP وIMAP بلا مكتبات خارجية.
 // دوال نقية + بروتوكول على اتصال مجرد (readLine/readExact/write) قابل للمحاكاة في الاختبارات.
 
 export interface MailConn {
@@ -27,7 +27,7 @@ export function validMailButton(b: unknown): MailButton | null {
 
   function buildMailHtml(esc, subject, bodyText, toName, template, button) {
     const paras = (color) => String(bodyText || "").split(/\n{2,}/).map((p) =>
-      `<p style="margin:0 0 14px;font-size:16px;line-height:1.9;color:${color}">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+      `<p style="margin:0 0 14px;font-size:16px;line-height:1.9;color:${color}">${rich(esc(p)).replace(/\n/g, "<br>")}</p>`).join("");
     const greet = (color) => toName ? `<p style="margin:0 0 14px;font-size:16px;line-height:1.9;color:${color}">مرحبًا ${esc(toName)}،</p>` : "";
     const btn = (bg, fg, radius) => button && button.label && button.url
       ? `<p style="margin:22px 0 6px"><a href="${esc(button.url)}" style="display:inline-block;background:${bg};color:${fg};text-decoration:none;font-weight:700;font-size:15px;padding:12px 26px;border-radius:${radius}">${esc(button.label)}</a></p>` : "";
@@ -76,6 +76,8 @@ export function mailTemplateHtml(opts: { subject: string; bodyText: string; toNa
   return buildMailHtml(escHtml, opts.subject, opts.bodyText, opts.toName || "", t, button);
 }
 
+export const rich=(h:string)=>h.replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<i>$2</i>")
+  .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g,'<a href="$2">$1</a>');
 export const b64 = (s: string): string => {
   const bytes = new TextEncoder().encode(s);
   let bin = "";
@@ -85,31 +87,40 @@ export const b64 = (s: string): string => {
 export const b64wrap = (s: string): string => b64(s).replace(/(.{76})/g, "$1\r\n");
 export const encWord = (s: string): string => /^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${b64(s)}?=`;
 
-export interface OutMail { from: string; fromName: string; to: string; subject: string; bodyText: string; bodyHtml: string; messageId: string; inReplyTo?: string | null; date?: Date }
+export interface MailAttachment { name: string; type?: string; data_b64: string; size?: number }
+export interface OutMail { from: string; fromName: string; to: string; cc?: string; bcc?: string; subject: string; bodyText: string; bodyHtml: string; messageId: string; inReplyTo?: string | null; date?: Date; attachments?: MailAttachment[] }
 
 export function buildMime(m: OutMail): string {
   const boundary = "msar-" + m.messageId.replace(/[^a-zA-Z0-9]/g, "").slice(0, 32);
   const head = [
     `From: ${encWord(m.fromName)} <${m.from}>`,
     `To: <${m.to}>`,
+    ...(m.cc ? [`Cc: ${m.cc}`] : []),
     `Subject: ${encWord(m.subject)}`,
     `Date: ${(m.date || new Date()).toUTCString()}`,
     `Message-ID: <${m.messageId}>`,
     ...(m.inReplyTo ? [`In-Reply-To: <${m.inReplyTo}>`, `References: <${m.inReplyTo}>`] : []),
     "MIME-Version: 1.0",
-    `Content-Type: multipart/alternative; boundary="${boundary}"`,
+    `Content-Type: ${(m.attachments?.length ? "multipart/mixed" : "multipart/alternative")}; boundary="${boundary}"`,
   ].join("\r\n");
-  return [head, "",
-    `--${boundary}`,
-    'Content-Type: text/plain; charset="utf-8"',
-    "Content-Transfer-Encoding: base64", "",
-    b64wrap(m.bodyText), "",
-    `--${boundary}`,
-    'Content-Type: text/html; charset="utf-8"',
-    "Content-Transfer-Encoding: base64", "",
-    b64wrap(m.bodyHtml), "",
+  const alt = "alt-" + boundary;
+  const parts = m.attachments?.length ? [
+    `--${boundary}`, `Content-Type: multipart/alternative; boundary="${alt}"`, "",
+    `--${alt}`, 'Content-Type: text/plain; charset="utf-8"', "Content-Transfer-Encoding: base64", "", b64wrap(m.bodyText), "",
+    `--${alt}`, 'Content-Type: text/html; charset="utf-8"', "Content-Transfer-Encoding: base64", "", b64wrap(m.bodyHtml), "",
+    `--${alt}--`, "",
+    ...m.attachments.flatMap((a) => [`--${boundary}`,
+      `Content-Type: ${a.type || "application/octet-stream"}; name="${a.name.replace(/"/g, "")}"`,
+      "Content-Transfer-Encoding: base64",
+      `Content-Disposition: attachment; filename="${a.name.replace(/"/g, "")}"`, "",
+      String(a.data_b64 || "").replace(/(.{76})/g, "$1\r\n"), ""]),
     `--${boundary}--`, "",
-  ].join("\r\n");
+  ] : [
+    `--${boundary}`, 'Content-Type: text/plain; charset="utf-8"', "Content-Transfer-Encoding: base64", "", b64wrap(m.bodyText), "",
+    `--${boundary}`, 'Content-Type: text/html; charset="utf-8"', "Content-Transfer-Encoding: base64", "", b64wrap(m.bodyHtml), "",
+    `--${boundary}--`, "",
+  ];
+  return [head, "", ...parts].join("\r\n");
 }
 
 async function smtpExpect(conn: MailConn, codes: number[]): Promise<string> {
@@ -127,7 +138,9 @@ export async function smtpSend(conn: MailConn, auth: { username: string; passwor
   await conn.write(b64(auth.username) + "\r\n"); await smtpExpect(conn, [334]);
   await conn.write(b64(auth.password) + "\r\n"); await smtpExpect(conn, [235]);
   await conn.write(`MAIL FROM:<${mail.from}>\r\n`); await smtpExpect(conn, [250]);
-  await conn.write(`RCPT TO:<${mail.to}>\r\n`); await smtpExpect(conn, [250, 251]);
+  const rcpts = [mail.to, ...(mail.cc || "").split(","), ...(mail.bcc || "").split(",")]
+    .map((x) => (x.match(/<([^>]+)>/)?.[1] || x).trim()).filter(Boolean);
+  for (const r of [...new Set(rcpts)]) { await conn.write(`RCPT TO:<${r}>\r\n`); await smtpExpect(conn, [250, 251]); }
   await conn.write("DATA\r\n"); await smtpExpect(conn, [354]);
   const mime = buildMime(mail).replace(/^\./gm, ".."); // dot-stuffing
   await conn.write(mime + "\r\n.\r\n"); await smtpExpect(conn, [250]);
@@ -216,7 +229,7 @@ function decodeBody(body: string, enc: string): string {
   return body;
 }
 
-export interface ParsedMail { from: string; to: string; subject: string; messageId: string | null; inReplyTo: string | null; date: string | null; text: string; html: string | null }
+export interface ParsedMail { from: string; to: string; cc: string; subject: string; messageId: string | null; inReplyTo: string | null; date: string | null; text: string; html: string | null; attachments: MailAttachment[]; headers: string }
 
 export function parseRawMail(raw: string): ParsedMail {
   const splitAt = raw.search(/\r?\n\r?\n/);
@@ -229,7 +242,7 @@ export function parseRawMail(raw: string): ParsedMail {
   }
   const addr = (v: string) => { const m = (v || "").match(/<([^>]+)>/); return (m ? m[1] : v || "").trim().toLowerCase(); };
   const idOf = (v?: string) => { const m = (v || "").match(/<([^>]+)>/); return m ? m[1] : null; };
-  let text = "", html: string | null = null;
+  let text = "", html: string | null = null; const attachments: MailAttachment[] = [];
   const ctype = headers["content-type"] || "text/plain";
   const boundary = ctype.match(/boundary="?([^";]+)"?/)?.[1];
   if (boundary && ctype.includes("multipart")) {
@@ -239,7 +252,15 @@ export function parseRawMail(raw: string): ParsedMail {
       const pHead = part.slice(0, pSplit).toLowerCase();
       const pBody = part.slice(pSplit).replace(/^\r?\n\r?\n/, "").replace(/\r?\n--\s*$/, "");
       const enc = pHead.match(/content-transfer-encoding:\s*(\S+)/)?.[1] || "";
-      if (pHead.includes("text/plain") && !text) text = decodeBody(pBody.trim(), enc);
+      if (pHead.includes("multipart/")) { const inner = parseRawMail(part.trim());
+        if (!text) text = inner.text; if (!html) html = inner.html; attachments.push(...inner.attachments); continue; }
+      const fname = pHead.match(/filename\*?="?([^";\n]+)"?/)?.[1] || pHead.match(/name="?([^";\n]+)"?/)?.[1];
+      if (pHead.includes("content-disposition: attachment") || (fname && !pHead.includes("multipart/"))) {
+        const data = enc === "base64" ? pBody.replace(/\s+/g, "") : b64(pBody);
+        attachments.push({ name: decodeEncodedWords(fname || "attachment"), type: pHead.match(/content-type:\s*([^;\s]+)/)?.[1] || "application/octet-stream",
+          data_b64: data.slice(0, 4000000), size: Math.floor(data.length * 3 / 4) });
+      }
+      else if (pHead.includes("text/plain") && !text) text = decodeBody(pBody.trim(), enc);
       else if (pHead.includes("text/html") && !html) html = decodeBody(pBody.trim(), enc);
     }
   } else if (ctype.includes("text/html")) {
@@ -249,10 +270,10 @@ export function parseRawMail(raw: string): ParsedMail {
   }
   if (!text && html) text = html.replace(/<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   return {
-    from: addr(headers["from"] || ""), to: addr(headers["to"] || ""),
+    from: addr(headers["from"] || ""), to: addr(headers["to"] || ""), cc: headers["cc"] || "",
     subject: decodeEncodedWords(headers["subject"] || ""),
     messageId: idOf(headers["message-id"]), inReplyTo: idOf(headers["in-reply-to"]) || idOf(headers["references"]),
-    date: headers["date"] || null, text: text.trim(), html,
+    date: headers["date"] || null, text: text.trim(), html, attachments, headers: headRaw.slice(0, 8000),
   };
 }
 

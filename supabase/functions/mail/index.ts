@@ -1,4 +1,4 @@
-// v105 [مدار]: Edge Function mail — إرسال/استقبال بريد info@msarpro.com (Hostinger)
+// v112 [مدار] مميزات Gmail + v105: Edge Function mail — إرسال/استقبال بريد info@msarpro.com (Hostinger)
 // actions: send/translate/ai_reply/ai_translate/ai_improve (مالك فقط) | poll (مالك أو x-cron-key = MAIL_CRON_KEY)
 // إجراءات الذكاء الاصطناعي ترجع نصًا للمراجعة فقط، لا ترسل ولا تحفظ شيئًا.
 // انشر بدون Verify JWT مثل بقية الدوال؛ التحقق هنا: JWT + دور owner من profiles.
@@ -78,7 +78,15 @@ async function doSend(b: Record<string, unknown>) {
     if (!toName) toName = lead.name || "";
   }
   const subject = String(b.subject || "").trim().slice(0, 200);
-  const bodyText = String(b.body_text || "").trim().slice(0, 20000);
+  const prefs = (s.prefs || {}) as Record<string, unknown>;
+  let bodyText = String(b.body_text || "").trim().slice(0, 20000);
+  const sig = String(prefs.signature || "").trim();
+  if (sig && b.no_signature !== true && !bodyText.includes(sig)) bodyText += "\n\n--\n" + sig;
+  const cc = String(b.cc || "").trim().slice(0, 1000), bcc = String(b.bcc || "").trim().slice(0, 1000);
+  const attachments = (Array.isArray(b.attachments) ? b.attachments : []).slice(0, 10)
+    .map((a: any) => ({ name: String(a.name || "file").slice(0, 200), type: String(a.type || "application/octet-stream"),
+      data_b64: String(a.data_b64 || "").slice(0, 8000000), size: Number(a.size || 0) }))
+    .filter((a: any) => a.data_b64);
   if (!EMAIL_RE.test(to)) throw new Error("بريد المستلم غير صحيح");
   if (!subject || !bodyText) throw new Error("الموضوع ونص الرد مطلوبان");
   const inReplyTo = b.in_reply_to ? String(b.in_reply_to).replace(/[<>]/g, "") : null;
@@ -88,11 +96,12 @@ async function doSend(b: Record<string, unknown>) {
   const bodyHtml = mailTemplateHtml({ subject, bodyText, toName, template: String(b.template || "official"), button });
   const conn = await tlsConn(s.smtp_host, s.smtp_port);
   await smtpSend(conn, { username: s.username, password: s.password },
-    { from: s.username, fromName: "مسار برو", to, subject, bodyText, bodyHtml, messageId, inReplyTo });
+    { from: s.username, fromName: "مسار برو", to, cc, bcc, subject, bodyText, bodyHtml, messageId, inReplyTo, attachments });
   const { data: saved, error } = await db.from("mail_messages").insert({
     direction: "out", contact_request_id: leadId, from_addr: s.username, to_addr: to,
     subject, body_text: bodyText, body_html: bodyHtml, message_id: messageId,
-    in_reply_to: inReplyTo, thread_key: threadKey, seen: true,
+    in_reply_to: inReplyTo, thread_key: threadKey, seen: true, cc_addr: cc || null, bcc_addr: bcc || null,
+    attachments: attachments.map(({name,type,size}: any) => ({name,type,size})),
   }).select("id,created_at").single();
   if (error) throw new Error("أُرسل البريد لكن تعذر حفظه: " + error.message);
   if (leadId) await db.from("site_leads").update({ status: "contacted" }).eq("id", leadId).eq("status", "new");
@@ -117,20 +126,64 @@ async function doPoll() {
       const { data: lead } = await db.from("site_leads").select("id").ilike("email", p.from).order("id", { ascending: false }).limit(1).maybeSingle();
       if (lead) { leadId = lead.id; threadKey = `lead-${lead.id}`; }
     }
+    const { data: filters } = await db.from("mail_filters").select("*");
+    let archived = false, trashed = false, spam = false, important = false, seenF = /\\Seen/.test(msg.flags);
+    const labels: string[] = [];
+    for (const f of filters || []) {
+      const hit = (!f.match_from || p.from.includes(String(f.match_from).toLowerCase())) &&
+                  (!f.match_subject || p.subject.toLowerCase().includes(String(f.match_subject).toLowerCase()));
+      if (!hit || (!f.match_from && !f.match_subject)) continue;
+      if (f.action === "archive") archived = true;
+      if (f.action === "trash") trashed = true;
+      if (f.action === "spam" || f.action === "block") spam = true;
+      if (f.action === "important") important = true;
+      if (f.action === "read") seenF = true;
+      if (f.action === "label" && f.label) labels.push(f.label);
+    }
     const { error } = await db.from("mail_messages").insert({
       direction: "in", contact_request_id: leadId, from_addr: p.from, to_addr: p.to || s.username,
       subject: p.subject, body_text: p.text, body_html: p.html, message_id: p.messageId,
       in_reply_to: p.inReplyTo, thread_key: threadKey, imap_uid: msg.uid,
-      seen: /\\Seen/.test(msg.flags),
+      seen: seenF, archived, trashed, spam, important, labels,
+      cc_addr: p.cc || null, raw_headers: p.headers,
+      attachments: p.attachments.map(({name,type,size,data_b64}) => ({name,type,size,data_b64})),
       created_at: p.date && !isNaN(Date.parse(p.date)) ? new Date(p.date).toISOString() : new Date().toISOString(),
     });
-    if (!error) inserted++;
+    if (!error) {
+      inserted++;
+      const prefs = (s.prefs || {}) as Record<string, unknown>;
+      if (prefs.auto_reply_enabled && String(prefs.auto_reply_text || "").trim() && !spam && !trashed
+          && !/no-?reply|mailer-daemon|postmaster/i.test(p.from)) {
+        const since = new Date(Date.now() - 86400000).toISOString();
+        const { data: recent } = await db.from("mail_messages").select("id").eq("direction", "out")
+          .eq("to_addr", p.from).gte("created_at", since).limit(1);
+        if (!recent?.length) await doSend({ to: p.from, subject: /^re:/i.test(p.subject) ? p.subject : "Re: " + p.subject,
+          body_text: String(prefs.auto_reply_text), thread_key: threadKey, in_reply_to: p.messageId, button: "none" }).catch(() => {});
+      }
+    }
     else if (!/duplicate|unique/i.test(error.message)) throw new Error(error.message);
   }
   await db.from("mail_settings").update({ last_uid: maxUid, uid_validity: uidValidity, updated_at: new Date().toISOString() }).eq("id", 1);
-  return { ok: true, fetched: messages.length, inserted, last_uid: maxUid };
+  const scheduled = await sendDueScheduled().catch(() => 0);
+  return { ok: true, fetched: messages.length, inserted, last_uid: maxUid, scheduled_sent: scheduled };
 }
 
+
+async function sendDueScheduled(): Promise<number> {
+  const { data: due } = await db.from("mail_drafts").select("*").eq("status", "scheduled")
+    .lte("scheduled_at", new Date().toISOString()).limit(20);
+  let sent = 0;
+  for (const d of due || []) {
+    try {
+      await doSend({ to: d.to_addr, cc: d.cc_addr, bcc: d.bcc_addr, subject: d.subject, body_text: d.body_text,
+        template: d.template || "official", button: d.button ?? undefined, thread_key: d.thread_key,
+        in_reply_to: d.in_reply_to, contact_request_id: d.contact_request_id, attachments: d.attachments });
+      await db.from("mail_drafts").update({ status: "sent", updated_at: new Date().toISOString() }).eq("id", d.id);
+      sent++;
+    } catch (_) { await db.from("mail_drafts").update({ status: "failed" }).eq("id", d.id); }
+  }
+  return sent;
+}
 
 async function doTranslate(b: Record<string, unknown>) {
   const id = Number(b.id);
@@ -188,6 +241,7 @@ Deno.serve(async (req) => {
     if (action === "translate") return json(await doTranslate(b));
     if (action === "ai_reply" || action === "ai_translate" || action === "ai_improve") return json(await doAi(action, b));
     if (action === "poll") return json(await doPoll());
+    if (action === "send_scheduled") return json({ ok: true, sent: await sendDueScheduled() });
     return json({ error: "إجراء غير معروف" }, 400);
   } catch (e) {
     return json({ error: e instanceof Error ? e.message : "خطأ في البريد" }, 400);
